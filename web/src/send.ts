@@ -2,11 +2,16 @@
  * One contract call through the visitor's wallet: approve exactly what it pulls (only when the
  * allowance is short), simulate, sign, wait for the block, read the outcome from the receipt's own
  * events. The only prompts are the approval and the call itself; nothing asks for a signature.
+ * A call that pulls IMD first reads the wallet's IMD balance on the contract's chain: when it is
+ * short, it throws ShortBalance before any approval or call is asked for.
  * Client and wallet are passed in, so tests drive it with a local stand-in.
  */
 import { parseEventLogs, type Abi, type Address, type Hash } from "viem";
 import { erc20Abi } from "./config";
 import { fmt } from "./logic";
+import { ALREADY_APPROVED, ShortBalance, imdErrorAbi } from "./imd";
+
+const imdAbi = [...erc20Abi, ...imdErrorAbi];
 
 export type Call = { functionName: string; args: unknown[]; approve?: bigint };
 export type ClientLike = {
@@ -26,11 +31,15 @@ export type Sent = { hash: Hash; events: { eventName: string; args: Record<strin
 
 export async function sendCall(client: ClientLike, wallet: WalletLike, t: Target, account: Address, call: Call, hooks: Hooks = {}): Promise<Sent> {
   let args = call.args;
+  let preApproved = false;
   if (call.approve) {
+    const balance: bigint = await client.readContract({ address: t.imd, abi: erc20Abi, functionName: "balanceOf", args: [account] });
+    if (balance < call.approve) throw new ShortBalance(balance, call.approve);
     const allowance: bigint = await client.readContract({ address: t.imd, abi: erc20Abi, functionName: "allowance", args: [account, t.changeme.address] });
-    if (allowance < call.approve) {
+    preApproved = allowance >= call.approve;
+    if (!preApproved) {
       hooks.step?.(`approve exactly ${fmt(call.approve)} imd in your wallet.`);
-      const { request } = await client.simulateContract({ account, address: t.imd, abi: erc20Abi, functionName: "approve", args: [t.changeme.address, call.approve] });
+      const { request } = await client.simulateContract({ account, address: t.imd, abi: imdAbi, functionName: "approve", args: [t.changeme.address, call.approve] });
       const h = await wallet.writeContract(request);
       hooks.step?.("approval sent. waiting for its block…");
       const r = await client.waitForTransactionReceipt({ hash: h });
@@ -44,7 +53,7 @@ export async function sendCall(client: ClientLike, wallet: WalletLike, t: Target
   }
   hooks.step?.("checking it with the contract…");
   const { request } = await client.simulateContract({ account, address: t.changeme.address, abi: t.changeme.abi, functionName: call.functionName, args });
-  hooks.step?.("confirm in your wallet.");
+  hooks.step?.(preApproved ? ALREADY_APPROVED : "confirm in your wallet.");
   const hash = await wallet.writeContract(request);
   hooks.signed?.(hash);
   const receipt = await client.waitForTransactionReceipt({ hash });

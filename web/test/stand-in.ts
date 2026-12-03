@@ -30,14 +30,16 @@ type Deferred<T> = { promise: Promise<T>; resolve: (v: T) => void; reject: (e: u
 export const deferred = <T,>(): Deferred<T> => { let resolve!: (v: T) => void, reject!: (e: unknown) => void; const promise = new Promise<T>((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 
 /** Records every call; the test decides when blocks land and what the wallet answers. */
-export function standIn(opts: { allowance?: bigint } = {}) {
+export function standIn(opts: { allowance?: bigint; balance?: bigint } = {}) {
   let allowance = opts.allowance ?? 0n;
+  // IMD on Ethereum: plenty unless a test sets it (the balance is read before any approval).
+  let balance = opts.balance ?? 10n ** 24n;
   const calls: { kind: string; fn?: string; args?: unknown[] }[] = [];
   const receipts: Record<string, Deferred<{ status: "success" | "reverted"; logs: any[] }>> = {};
   let n = 0;
   let walletAnswer: (req: any) => Promise<Hash> = async () => (`0x${(++n).toString(16).padStart(64, "0")}` as Hash);
   const client = {
-    async readContract(a: any) { calls.push({ kind: "read", fn: a.functionName, args: a.args }); if (a.functionName === "allowance") return allowance; throw new Error("unexpected read " + a.functionName); },
+    async readContract(a: any) { calls.push({ kind: "read", fn: a.functionName, args: a.args }); if (a.functionName === "allowance") return allowance; if (a.functionName === "balanceOf") return balance; throw new Error("unexpected read " + a.functionName); },
     async simulateContract(a: any) { calls.push({ kind: "simulate", fn: a.functionName, args: a.args }); return { request: a }; },
     waitForTransactionReceipt({ hash }: { hash: Hash }) { receipts[hash] ??= deferred(); return receipts[hash].promise; },
   };
@@ -54,5 +56,6 @@ export function standIn(opts: { allowance?: bigint } = {}) {
     land: (h: Hash, logs: any[] = [], status: "success" | "reverted" = "success") => { (receipts[h] ??= deferred()).resolve({ status, logs }); },
     answer: (f: (req: any) => Promise<Hash>) => { walletAnswer = f; },
     get allowance() { return allowance; },
+    setBalance: (b: bigint) => { balance = b; },
   };
 }

@@ -5,7 +5,9 @@ import type { PublicClient } from "viem";
 import { DEPLOYMENT_BLOCK, IPFS_GATEWAY, type Deployment } from "./config";
 import { readSnapshot, readEnsCid, jobCid, readMintTxs, readNames } from "./chain";
 import { fmtExact, remainder, shortAddr, type Snapshot, type Wish } from "./logic";
-import { describeLogs, errorText } from "./receipts";
+import { describeLogs, errorText, explain } from "./receipts";
+import { ShortBalance, readImd } from "./imd";
+import { firstProofText, headProof, proofDocument, type HeadProof } from "./proof";
 import { sendCall, type Call } from "./send";
 import { armSound, pop, readSoundPref, writeSoundPref } from "./sound";
 import { ConnectSheet } from "./ConnectSheet";
@@ -40,6 +42,8 @@ export function App({ d }: { d: Deployment }) {
   const [amountText, setAmountText] = useState("0.1");
   const [sound, setSoundState] = useState(readSoundPref);
   const [switching, setSwitching] = useState(false);
+  // The connected wallet's IMD on the contract's chain (Ethereum), read with every refresh.
+  const [imdBalance, setImdBalance] = useState<bigint | null>(null);
   // Where the chat scrolls next: the open batch at the bottom or a version's line. Not stored: every load starts at the bottom.
   const [jump, setJump] = useState<{ to: "bottom" | bigint; n: number }>({ to: "bottom", n: 0 });
   const jumpTo = (to: "bottom" | bigint) => setJump((j) => ({ to, n: j.n + 1 }));
@@ -50,6 +54,8 @@ export function App({ d }: { d: Deployment }) {
   const walletState: WalletState = !isConnected ? "disconnected" : wrongChain ? "wrong-chain" : "ready";
   const explorer = d.network.explorer.replace(/\/$/, "");
   const contractUrl = `${explorer}/address/${d.changeme.address}`;
+  const chainName = d.network.name.toLowerCase();
+  const fail = (e: unknown) => setLine({ kind: "err", ...explain(e, chainName) });
 
   useEffect(() => {
     const m = matchMedia(PHONE);
@@ -87,6 +93,12 @@ export function App({ d }: { d: Deployment }) {
     document.addEventListener("visibilitychange", vis);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); };
   }, [refresh]);
+  const readBalance = useCallback(async () => {
+    if (!address) return setImdBalance(null);
+    try { setImdBalance((await readImd(client, d.imd.address, address, d.changeme.address)).balance); } catch { /* keep the last value */ }
+  }, [address, client, d]);
+  useEffect(() => { setImdBalance(null); readBalance(); }, [readBalance]);
+  useEffect(() => { if (snap) readBalance(); }, [snap]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { readEnsCid(client).then(setEnsCid, () => setEnsCid(null)); }, [client]);
   useEffect(() => { if (address && !(address.toLowerCase() in names)) readNames(client, [address]).then((n) => setNames((o) => ({ ...o, ...n }))); }, [address, client, names]);
 
@@ -116,12 +128,12 @@ export function App({ d }: { d: Deployment }) {
       await provider.request({ method: "wallet_switchEthereumChain", params });
     } catch (e: any) {
       const unknown = e?.code === 4902 || e?.data?.originalError?.code === 4902 || /unrecognized|unknown chain|not added|4902/i.test(e?.message ?? "");
-      if (!unknown) setLine({ kind: "err", text: errorText(e) });
+      if (!unknown) fail(e);
       else {
         try {
           await provider.request({ method: "wallet_addEthereumChain", params: [d.walletAddChain] });
           await provider.request({ method: "wallet_switchEthereumChain", params });
-        } catch (e2) { setLine({ kind: "err", text: errorText(e2) }); }
+        } catch (e2) { fail(e2); }
       }
     }
     setSwitching(false);
@@ -146,6 +158,7 @@ export function App({ d }: { d: Deployment }) {
     setBusy(true);
     setLine({ kind: "step", text: "reading the batch…" });
     const key = `p${Date.now()}`;
+    let proofNote: string | null = null;
     try {
       // The guard: send now pays exactly what the batch still needs; join pays at most that.
       const check = (fresh: Snapshot | null) => {
@@ -156,8 +169,30 @@ export function App({ d }: { d: Deployment }) {
         if (now ? amount !== rest : amount > rest) throw new Error(`the batch changed: it now needs ${fmtExact(rest)} imd. check the amount and send again.`);
         return [text, amount, fresh.price, fresh.openRound, BigInt(open.wishCount), []];
       };
-      const args = check(await readSnapshot(client, d).catch(() => snap));
+      const fresh = await readSnapshot(client, d).catch(() => snap);
+      let args = check(fresh);
       const pay = amount;
+      // The balance first: with too little IMD on Ethereum nothing is asked for, not even an approval or the proof.
+      const held = await readImd(client, d.imd.address, address, d.changeme.address);
+      setImdBalance(held.balance);
+      if (held.balance < pay) throw new ShortBalance(held.balance, pay);
+      // A wish that fills the batch while the head still needs its proof: the proof goes first, then the wish.
+      const hp = now ? headProof(fresh) : null;
+      if (hp?.kind === "needs") {
+        const first = firstProofText(hp.v);
+        setLine({ kind: "step", text: first });
+        try {
+          await prove(hp, (t) => setLine({ kind: "step", text: t === "confirm in your wallet." ? `${first} confirm the proof in your wallet.` : first }));
+          proofNote = null;
+        } catch (e) {
+          // Declined (or refused): the wish still goes; the full batch then waits for the proof.
+          proofNote = `your wish is in. the full batch waits for version ${hp.v}'s proof.`;
+          if (!/declined/.test(errorText(e))) proofNote += ` the proof was not recorded: ${errorText(e, chainName)}`;
+        }
+        const again = await readSnapshot(client, d).catch(() => null);
+        if (!again) throw new Error("could not read the batch again after the proof, so the wish was not sent. send again.");
+        args = check(again);
+      }
       const out = await run({ functionName: "contributeTo", args, approve: pay }, {
         // The approval prompt can stay open while a wish lands or the price drops: read again before the second prompt.
         approved: async () => {
@@ -176,13 +211,37 @@ export function App({ d }: { d: Deployment }) {
         setPending((ps) => ps.map((x) => (x.key === key ? { ...x, tokenId } : x)));
       }
       pop("mine");
-      setLine(null);
+      setLine(proofNote ? { kind: "step", text: proofNote } : null);
       refresh();
     } catch (e) {
       setPending((ps) => ps.filter((x) => x.key !== key));
       setDraft(text);
-      setLine({ kind: "err", text: errorText(e) });
-    } finally { setBusy(false); }
+      fail(e);
+    } finally { setBusy(false); readBalance(); }
+  }
+
+  /**
+   * proveJob(attemptId, the exact result document): the document comes from the settlement event's
+   * address through the IPFS gateway, its hash is checked, the call is checked with the contract
+   * (simulated) and only then signed. Gas only: nothing is approved or paid.
+   */
+  async function prove(hp: HeadProof, step: (t: string) => void) {
+    step(`fetching version ${hp.v}'s result document…`);
+    const bytes = await proofDocument(client as any, d.changeme.address, hp);
+    return run({ functionName: "proveJob", args: [hp.attemptId, bytes] }, { step });
+  }
+
+  async function recordProof() {
+    const hp = headProof(snap);
+    if (!hp || hp.kind !== "needs") return;
+    if (!address || !isConnected) return setConnectOpen(true);
+    if (wrongChain) return setLine({ kind: "err", text: `switch your wallet to ${chainName} first.` });
+    setBusy(true);
+    try {
+      const out = await prove(hp, (t) => setLine({ kind: "step", text: t }));
+      setLine({ kind: "step", text: describeLogs(out.events).lines.join(" ") });
+    } catch (e) { fail(e); }
+    finally { setBusy(false); refresh(); }
   }
 
   async function action(call: Call, done?: () => void) {
@@ -192,7 +251,7 @@ export function App({ d }: { d: Deployment }) {
       const out = await run(call, { step: (t) => setLine({ kind: "step", text: t }) });
       setLine({ kind: "step", text: describeLogs(out.events).lines.join(" ") });
       done?.();
-    } catch (e) { setLine({ kind: "err", text: errorText(e) }); }
+    } catch (e) { fail(e); }
     finally { setBusy(false); refresh(); }
   }
 
@@ -271,6 +330,7 @@ export function App({ d }: { d: Deployment }) {
             draft={draft} setDraft={setDraft} amountText={amountText} setAmountText={setAmountText} line={line} busy={busy}
             wallet={walletState} chainName={d.network.name}
             onJoin={(a, now) => wish(a, now)} onConnect={() => setConnectOpen(true)}
+            balance={isConnected ? imdBalance : null} proof={headProof(snap)} onProve={recordProof} contractUrl={contractUrl}
             phone={phone} shownVersion={shown === null ? null : BigInt(shown + 1)} jump={jump} onPickVersion={pickVersion}
             head={<>{head(<Progress snap={snap} short={phone} />)}<p className="anyone">{ANYONE}</p></>} />
         )}

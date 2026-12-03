@@ -150,6 +150,20 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
 /* required text: one line, never clipped or ellipsized */
 .fine { font-size: var(--t-fine); white-space: nowrap; }
 .status-line:empty { display: none; }
+/* the raw code of a refusal the site cannot name, behind "details" */
+.raw { display: inline; }
+.raw summary { display: inline; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+.raw summary::-webkit-details-marker { display: none; }
+.raw[open] { display: block; }
+.raw code { display: block; margin-top: 4px; font: inherit; color: var(--muted); overflow-wrap: anywhere; }
+.status-line a { color: var(--ink); }
+
+/* the head's proof: one notice under the quiet line, at the top of the chat */
+.notice { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px var(--gap); border-bottom: var(--line); }
+.notice-row { display: flex; align-items: center; gap: var(--gap); flex-wrap: wrap; }
+.notice .btn { font-size: var(--t-body); } /* the same 15px as every other button, inside the 12px notice */
+.notice.late { color: var(--error); }
+.notice.late a { color: var(--ink); }
 
 /* the "?" view */
 .prose { padding: var(--gap); display: flex; flex-direction: column; gap: 6px; }
