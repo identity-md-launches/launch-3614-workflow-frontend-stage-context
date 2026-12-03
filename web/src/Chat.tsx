@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { parseUnits, type Hash } from "viem";
-import { checkWish, fmt, progressLine, roundDivider, shortAddr, when, MAX_WISH, MIN_ENTRY, RoundState, type Offer, type Snapshot, type Wish } from "./logic";
+import { checkWish, fmt, progressLine, roundDivider, shortAddr, MAX_WISH, MIN_ENTRY, RoundState, type Snapshot, type Wish } from "./logic";
 import { EXPLORER_JOBS } from "./config";
 
 export type Pending = { key: string; text: string; amount: bigint; hash?: Hash; tokenId?: bigint };
@@ -33,11 +33,9 @@ export type ChatProps = {
   busy: boolean;
   wallet: WalletState;
   chainName: string;
-  offers: Offer[];
   onJoin: (amount: bigint) => void;
   onSendNow: () => void;
   onConnect: () => void;
-  onOffer: (o: Offer) => void;
   head: React.ReactNode;
 };
 
@@ -106,7 +104,7 @@ export function Chat(p: ChatProps) {
     <section className="view chat" aria-label="wishes">
       {p.head}
       <ol className="log" ref={log} aria-label="wishes, oldest first" aria-live="polite" aria-relevant="additions">
-        {INTRO.map((t, i) => <Msg key={`intro${i}`} who="changeme" text={t.replace("{price}", price ? fmt(price) : "the live price in")} meta={null} />)}
+        {INTRO.map((t, i) => <Msg key={`intro${i}`} who="changeme" text={t.replace("{price}", price ? fmt(price) : "…")} meta={null} />)}
         {rounds.map((r) => {
           const div = roundDivider(r, s!);
           const line = (
@@ -123,7 +121,6 @@ export function Chat(p: ChatProps) {
           <Msg key={x.key} who={p.names[me ?? ""] ?? (me ? shortAddr(me) : "you")} mine sending={x.tokenId === undefined} text={x.text}
             meta={x.tokenId === undefined ? "sending…" : x.hash ? <a href={`${p.explorer}/tx/${x.hash}`} target="_blank" rel="noreferrer">{`change #${x.tokenId} · ${fmt(x.amount)} imd`}</a> : `change #${x.tokenId} · ${fmt(x.amount)} imd`} />
         ))}
-        {p.offers.map((o, i) => <OfferMsg key={`o${i}`} o={o} now={s?.now ?? 0n} price={price} disabled={p.busy || p.wallet !== "ready"} onClick={() => p.onOffer(o)} />)}
       </ol>
       <form className="composer" onSubmit={(e) => { e.preventDefault(); if (ready && check.ok && amountOk && amount) act(() => p.onJoin(amount))(); }}>
         <label htmlFor={ids.wish} className="sr-only">your wish</label>
@@ -146,24 +143,5 @@ export function Chat(p: ChatProps) {
         <p id={ids.fine} className="small muted">you approve the exact amount first. a batch can fail if one wish in it is refused; your share is then spent.</p>
       </form>
     </section>
-  );
-}
-
-function OfferMsg({ o, now, price, disabled, onClick }: { o: Offer; now: bigint; price: bigint | null; disabled: boolean; onClick: () => void }) {
-  const t: Record<Offer["kind"], [string, string]> = {
-    dispatch: ["send the batch", o.kind === "dispatch" ? `${o.reason}. anyone can send it; no charge but gas.` : ""],
-    fundShortfall: ["pay the gap", o.kind === "fundShortfall" ? `batch ${o.roundId} is full but ${fmt(o.shortfall)} imd short. pay it and it goes now (no nft). otherwise anyone can retire it ${when(o.retireAt, now)}.` : ""],
-    retire: ["retire the batch", o.kind === "retire" ? `batch ${o.roundId} stayed short. retiring it lets the next batch go; its imd stays refundable.` : ""],
-    prove: ["prove and send", o.kind === "prove" ? `version ${o.v} was built but its job is not on chain yet. the page checks the result against its hash, then you send the proof.` : ""],
-    skip: ["skip, then send", o.kind === "skip" ? `${o.reason}. skipping is free; a second transaction sends the next batch.` : ""],
-    retry: [`retry · ${price ? fmt(price) : "…"} imd`, o.kind === "retry" ? `${o.reason}. you pay the whole live price; no nft.` : ""],
-    refund: ["refund", ""],
-  };
-  const [label, text] = t[o.kind];
-  return (
-    <li className="msg">
-      <p className="who small">changeme</p>
-      <div className="bubble offer"><p>{text}</p><button className="btn" disabled={disabled} onClick={onClick}>{label}</button></div>
-    </li>
   );
 }

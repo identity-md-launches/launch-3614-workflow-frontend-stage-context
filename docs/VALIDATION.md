@@ -7,7 +7,29 @@
 - No transaction was sent and no paid order placed. Sending, failure and refund were tested against the local stand-in in `web/test/stand-in.ts`.
 - Live state on 2026-12-03: batch 1 open with one wish (change #1, 0.1 IMD, from an address whose ENS name is `pegzeus.eth`), no version built, price 0.5 IMD. `made-by-chat.identitymd.eth` has no resolver yet, so the frame area shows the "this site is ____ / nobody has changed it yet." canvas; the frame element itself could not be observed rendered.
 
-## Commands and results
+## Revision (review findings, 2026-12-03)
+
+Changes, each in the source and in the committed export:
+
+- **Keeper offers removed from the chat** (high, d095cc20). `web/src/Chat.tsx` no longer renders the `OfferMsg` bubbles; `web/src/App.tsx` no longer computes offers or holds the `offer()` handler that called `dispatch`, `fundShortfall`, `skip`, `retry` and `proveJobOnly`. The log ends with the newest bubble. Contract writes left in the bundle: `approve` (2 sites, both in the exact-approval path), `contributeTo` (1), `refund` (1, wallet view). `functionName:` `dispatch`, `retry`, `skip`, `fundShortfall` and `proveJobOnly` each occur 0 times in `dist/assets/index-BvW0zIMY.js`. `logic.ts` `offers()` and its unit tests stay; the wallet view uses it only for `refund`.
+- **Intro fallback** (low, 090f935e): before the price is read the second bubble reads "anyone can change it with a wish. … imd sends yours now. …", the same "…" as the send-now button.
+- **Long ENS name** (medium, 0cc794b1): on phones a name longer than 14 characters shows as `0x1234…abcd` in the bar (`App.tsx`, `barWallet`); the wallet view title shows the full name and wraps (`.view-head .addr { overflow-wrap: anywhere }`, `styles.css:140`).
+- Not changed: wish casing (4956387213). The contract refuses any byte outside a–z, 0–9 and `space . , ! ? ' - : ; ( ) "` (`src/orders/WishOrders.sol:84-94`, `InvalidWishByte`), and the page refuses capitals before sending ("use lowercase letters"). So no wish on chain or in a sending bubble has capitals, and the lowercase transform never changes how one reads.
+
+**How the export was produced in this revision.** The npm registry, every mirror tried and the local RPC were unreachable from this machine during this revision ("Proxy CONNECT aborted"; `npm ci --offline` failed `ENOTCACHED`). That meant `npm ci`, `tsc -b`, `vitest` and `npm run build` could **not** be run. So the same four changes were applied directly to the minified export (`dist/assets/index-BvW0zIMY.js`, `dist/assets/index-CNHxaSo9.css`) by a script that requires each exact snippet to match once. `dist/imd-deployment.json` SHA-256s were recomputed. The asset file names keep their old hashes. `node --check` passes on the patched bundle. Running `npm run build` in `web/` regenerates the export from the source; that is the first thing to do once the registry is reachable.
+
+Checks run on the patched export (Playwright Chromium from the shared browser cache; every external request aborted, so no chain data):
+
+| Check | Result |
+| --- | --- |
+| taste@1 probe | render, layout (no sideways scroll at 320/390/1440, nothing cut off), targets, contrast, casing, tracking, eyebrows, type sizes and the rest pass; "monospace prose" as before (brief) |
+| 1280 / 390 / 320, chat open | three changeme bubbles; "… imd sends yours now."; 0 buttons inside the log; "changeme" not clipped; no sideways scroll; 0 page errors |
+| long wallet title (54 chars) in the view head | wraps, no ellipsis, head stays inside the viewport at all three widths |
+| bar at 390 / 320 with a 19-character name vs `0x1234…abcd` | version group squeezed to 71px / 15px by the long name, 95px / 66px with the short address; the fix shows the short one |
+
+Not run in this revision: `tsc`, `vitest`, the production build, and any check reading the live contract (no network).
+
+## Commands and results (previous round)
 
 | Command (in `web/`) | Result |
 | --- | --- |

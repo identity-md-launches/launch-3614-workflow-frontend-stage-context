@@ -21,7 +21,7 @@ npm run preview        # serves ../dist at http://localhost:4173
 
 - `src/config.ts` loads `imd-deployment.json` (no address, chain id or ABI is repeated in source) and holds the few constants that are not deployment data: Intake address and action ids (compiled into the contract, used only to read the live price), job API, IPFS gateway, ENS name, explorer and OpenSea URL prefixes.
 - `src/chain.ts` reads the contract every 15 seconds while the tab is visible (`App.tsx`), ENS primary names of senders, the minting transaction of every change from `ReceiptMinted` logs, and `tokenURI` for the wallet view.
-- `src/send.ts` is the only write path: approve exactly the amount when the allowance is short, simulate, sign, wait, read the outcome from the receipt's events. The page never asks for a message or typed-data signature.
+- `src/send.ts` is the only write path: approve exactly the amount when the allowance is short, simulate, sign, wait, read the outcome from the receipt's events. The page never asks for a message or typed-data signature, and its only contract writes are `approve`, `contributeTo` and, in the wallet view, `refund`. Keeper calls (`dispatch`, `fundShortfall`, `skip`, `retry`, `proveJobOnly`) are not offered; `contributeTo` sends a full batch itself.
 - Wishes are sent with `contributeTo(wish, amount, livePrice, openRound, wishCount, [])`, bound to the batch the visitor saw.
 - `src/sound.ts`: two Web Audio pops (no files), only after a click, switchable in "?", preference in `localStorage` with an in-memory fallback.
 - Wallets: EIP-6963 extensions, "open in" links for MetaMask, Coinbase Wallet and Phantom on phones, Coinbase Smart Wallet (`src/ConnectSheet.tsx`). No relay or project id.

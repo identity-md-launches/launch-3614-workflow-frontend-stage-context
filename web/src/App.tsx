@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAccount, useConfig, useDisconnect, usePublicClient } from "wagmi";
 import { getWalletClient } from "wagmi/actions";
 import type { PublicClient } from "viem";
 import { DEPLOYMENT_BLOCK, IPFS_GATEWAY, type Deployment } from "./config";
-import { readSnapshot, readEnsCid, jobCid, projectHead, readResultUri, fetchResultDocument, readMintTxs, readNames, readTokenUri } from "./chain";
-import { fmt, offers as computeOffers, shortAddr, type Offer, type Snapshot, type Wish } from "./logic";
+import { readSnapshot, readEnsCid, jobCid, readMintTxs, readNames, readTokenUri } from "./chain";
+import { fmt, shortAddr, type Snapshot, type Wish } from "./logic";
 import { describeLogs, errorText } from "./receipts";
 import { sendCall, type Call } from "./send";
 import { armSound, pop, readSoundPref, writeSoundPref } from "./sound";
@@ -95,7 +95,6 @@ export function App({ d }: { d: Deployment }) {
     jobCid(sel.jobId).then((c) => setCids((m) => ({ ...m, [sel.jobId]: c })), () => setCids((m) => ({ ...m, [sel.jobId]: null })));
   }, [sel, cids]);
   const frameCid = sel ? (sel.jobId ? cids[sel.jobId] ?? null : null) : ensCid ?? null;
-  const offers = useMemo(() => (snap ? computeOffers(snap, address) : []).filter((o) => o.kind !== "refund"), [snap, address]);
 
   // The wallet view reads each of the wallet's change nfts as tokenURI returns it.
   useEffect(() => {
@@ -190,35 +189,6 @@ export function App({ d }: { d: Deployment }) {
     finally { setBusy(false); refresh(); }
   }
 
-  async function offer(o: Offer) {
-    const price = snap?.price ?? 0n;
-    switch (o.kind) {
-      case "dispatch": case "retire": return action({ functionName: "dispatch", args: [] });
-      case "fundShortfall": return action({ functionName: "fundShortfall", args: [o.roundId, o.shortfall], approve: o.shortfall });
-      case "skip": return action({ functionName: "skip", args: [] }, () => action({ functionName: "dispatch", args: [] }));
-      case "refund": return action({ functionName: "refund", args: [o.tokenId] });
-      case "retry": {
-        let parent = "";
-        if (o.needsParent) {
-          const last = snap?.versions.filter((v) => v.jobId).pop();
-          parent = last ? (await projectHead(last.jobId).catch(() => null)) ?? "" : "";
-          if (!parent) return setLine({ kind: "err", text: "the job api did not give the project's newest job, so a retry cannot name its parent." });
-        }
-        return action({ functionName: "retry", args: [parent, price], approve: price });
-      }
-      case "prove": {
-        try {
-          const uri = await readResultUri(client, d, o.v);
-          if (!uri || !uri.uri) throw new Error("no result uri was recorded for this version.");
-          if (!uri.complete) throw new Error("the recorded uri is cut short; read the full one from the intake's completed event.");
-          const doc = await fetchResultDocument(uri.uri, o.resultHash);
-          if (!doc.ok) throw new Error(`the document hashes to ${doc.hash}, not the committed ${o.resultHash}. nothing was sent.`);
-          return action({ functionName: "proveJobOnly", args: [o.attemptId, doc.bytes] }, () => action({ functionName: "dispatch", args: [] }));
-        } catch (e) { setLine({ kind: "err", text: errorText(e) }); }
-      }
-    }
-  }
-
   const toggle = (v: Exclude<View, null>) => setView((cur) => (cur === v ? null : v));
   const close = () => setView(null);
   const head = (extra?: React.ReactNode, label = "close the panel") => (
@@ -228,6 +198,8 @@ export function App({ d }: { d: Deployment }) {
     </div>
   );
   const walletName = address ? names[address.toLowerCase()] ?? shortAddr(address) : "";
+  // On a phone a long ens name would push the bar past the edge; the bar shows 0x1234…abcd and the wallet view keeps the full name.
+  const barWallet = address && phone && walletName.length > 14 ? shortAddr(address) : walletName;
   const count = versions.length;
   const vNum = shown === null ? count : shown + 1;
   const priceText = snap?.price ? fmt(snap.price) : "…";
@@ -249,7 +221,7 @@ export function App({ d }: { d: Deployment }) {
           {!phone && <button type="button" className={`btn${view === "chat" ? " on" : ""}`} aria-pressed={view === "chat"} onClick={() => toggle("chat")}>wishes</button>}
           {!isConnected ? <button type="button" className="btn" onClick={() => setConnectOpen(true)}>connect</button>
             : wrongChain ? <button type="button" className="btn btn-accent" onClick={switchChain} disabled={switching}>{switching ? "switching…" : phone ? "switch network" : `switch to ${d.network.name.toLowerCase()}`}</button>
-            : <button type="button" className={`btn addr${view === "wallet" ? " on" : ""}`} aria-pressed={view === "wallet"} onClick={() => toggle("wallet")}>{walletName}</button>}
+            : <button type="button" className={`btn addr${view === "wallet" ? " on" : ""}`} aria-pressed={view === "wallet"} onClick={() => toggle("wallet")}>{barWallet}</button>}
         </nav>
       </header>
       <main className="stage">
@@ -273,8 +245,8 @@ export function App({ d }: { d: Deployment }) {
         {view === "chat" && (
           <Chat snap={snap} loadError={loadError} txs={txs} names={names} account={address} explorer={explorer} pending={pending}
             draft={draft} setDraft={setDraft} amountText={amountText} setAmountText={setAmountText} line={line} busy={busy}
-            wallet={walletState} chainName={d.network.name} offers={offers}
-            onJoin={(a) => wish(a)} onSendNow={() => wish(-1n)} onConnect={() => setConnectOpen(true)} onOffer={offer}
+            wallet={walletState} chainName={d.network.name}
+            onJoin={(a) => wish(a)} onSendNow={() => wish(-1n)} onConnect={() => setConnectOpen(true)}
             head={head(<Progress snap={snap} />)} />
         )}
         {view === "about" && <About price={priceText} contractUrl={contractUrl} sound={sound} setSound={(on) => { writeSoundPref(on); setSoundState(on); }} head={head(<h2 className="h grow">?</h2>)} />}
