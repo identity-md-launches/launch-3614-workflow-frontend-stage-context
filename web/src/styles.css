@@ -210,6 +210,8 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
   .log { flex: 1 1 50vh; min-height: 0; }
   @supports (height: 100dvh) { .panel { height: calc(100dvh - var(--bar)); } .log { flex-basis: 50dvh; } }
   .composer { padding-bottom: calc(var(--gap) + env(safe-area-inset-bottom)); }
+  /* at 390 a 7px-advance mono font makes the fine print 371px in a 366px box; trimming the 9 spaces keeps it inside */
+  .fine { word-spacing: -0.1em; }
   .wishbox textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sheet-bg { align-items: flex-end; }
   .sheet { max-width: none; border-width: 2px 0 0 0; }
@@ -219,8 +221,10 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
   .bar { padding-left: 8px; }
   /* 320 wide: the two 11px lines stay on one line, uncut, with tighter tracking and a 4px gutter */
   .composer { padding-left: 4px; padding-right: 4px; }
-  .anyone { padding-left: 4px; padding-right: 4px; letter-spacing: -0.05em; }
-  .fine { letter-spacing: -0.075em; }
+  /* word-spacing gives the margin for fonts whose 11px advance rounds to a whole 7px (Liberation Mono on some Linux
+     builds): 53 x 6.175 = 327px would overrun 312; the 9 spaces at -2.2px bring it to about 307 */
+  .anyone { padding-left: 4px; padding-right: 4px; letter-spacing: -0.05em; word-spacing: -0.15em; }
+  .fine { letter-spacing: -0.075em; word-spacing: -0.2em; }
   .actions .btn { padding: 0 8px; }
   .actions .amount { width: 56px; }
   .bar .btn { padding: 0 8px; }

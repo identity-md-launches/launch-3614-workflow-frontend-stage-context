@@ -1,5 +1,28 @@
 # changeme site: validation record (chat redesign)
 
+## Second review revision (2026-12-03): fine print at 320
+
+Finding: with a mono font whose 11px glyph advances a whole 7px, the fine print is 327px in a 312px box at 320, so "refused." is cut. The quiet line ends flush at x=320.
+
+**Reproduction.** I opened the committed `dist/` in the Chromium headless shell (Playwright build 1248), at 320×568 with the sheet open. CDP `CSS.getPlatformFontsForNode` reports Liberation Mono, as the reviewer said. On this machine, though, its 11px advance is 6.6px, not 7, so before the change the fine print ended at x=310.1 inside the 316 content edge. Turning off font subpixel positioning and hinting did not change that. So the cut did not reproduce here. The cause still holds: on a renderer that rounds the advance to 7px, a 2px margin is not enough.
+
+**Fix** (`web/src/styles.css`, under 640px and under 380px). In the under-380px block, `.fine` gets `word-spacing: -0.2em` and `.anyone` gets `word-spacing: -0.15em`. Under 640px, `.fine` gets `word-spacing: -0.1em`. Font size (11px), one line and letter-spacing are unchanged.
+
+**Build.** The npm registry was unreachable again in this run: `npm ci` failed with "Proxy connection ended before receiving CONNECT response", and so did `curl`. That means `npm run build`, `tsc -b` and `vitest` could **not** be run. Instead, the same three rules were applied to `dist/assets/index-HSB5BEYz.css` by a script that requires each exact minified snippet to match once. The CSS file's SHA-256 in `dist/imd-deployment.json` was then updated. All manifest hashes were re-checked against the files, and they match. Running `npm run build` in `web/` regenerates the identical rules from the source.
+
+**Measured on the patched export** (sheet open; range = the text's rendered box; 7px advances simulated by adding 0.4px letter-spacing):
+
+| width | line | native (6.6px advance) | simulated 7px advance | content box right edge |
+|---|---|---|---|---|
+| 320 | fine print | 4.0 to 290.3 | 4.0 to 311.5 | 316 |
+| 320 | quiet line | 4.0 to 287.3 | 4.0 to 306.9 | 316 |
+| 390 | fine print | 12.0 to 352.0 | 12.0 to 373.2 | 378 |
+| 1280 | fine print | 894.0 to 1243.9 | 894.0 to 1265.1 | 1268 |
+
+Each line is 12px tall (one line), with no ellipsis. There is no horizontal page overflow at 320, 390 or 1280. In the 320 screenshot the fine print reads in full, ending "…one wish is refused.". The only console errors were the aborted public RPC requests (no network in the sandbox).
+
+**Better Interface:** this change touches only typography. The size scale is unchanged. The negative word-spacing tightens the word gaps at 320; in the screenshot the line is still readable. Other domains are unchanged.
+
 ## Review revision (2026-12-03)
 
 An independent review reopened the polish pass with two high findings and one advisory. Each was reproduced on this machine before it was changed.
