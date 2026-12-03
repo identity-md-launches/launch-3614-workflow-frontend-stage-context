@@ -30,7 +30,7 @@ npm run preview        # serves ../dist at http://localhost:4173
 
 The link preview uses `https://changeme.imd.site/`: `og:image` (`…/og.png`), `og:url` and the canonical link. `twitter:image` and every address the code uses are unchanged.
 
-**This export was patched, not rebuilt.** During the 2026-12-03 polish pass the npm registry (and every other outside host) was unreachable from the build machine ("Proxy CONNECT aborted"), so `npm ci`, `npm test`, `npm run typecheck` and `npm run build` could not run. The changed `App.tsx` and `Chat.tsx` were compiled with Babel (TypeScript and React JSX presets, the copy bundled with Playwright). The result replaced the old App function in `dist/assets/index-BvW0zIMY.js`, with each import bound to the bundle's own minified binding. `dist/assets/index-CNHxaSo9.css` is `src/styles.css` with comments removed, the three share addresses were changed in `dist/index.html`, and the SHA-256s in `dist/imd-deployment.json` were recomputed. Asset names keep their old hashes. Once the registry is reachable, run `npm ci && npm test && npm run build` first. That regenerates the export from the source and runs the new `test/polish.test.tsx`.
+**The export is a real build.** The first 2026-12-03 polish pass could not reach the npm registry and patched `dist/` by hand. The review revision the same day ran `npm ci`, `npm run build` (which runs `tsc -b`), `npx tsc -b` and `npx vitest run` (31 of 31 tests pass, including `test/polish.test.tsx`), so `dist/` is now generated from the source as committed.
 
 ## Checks on the published build
 

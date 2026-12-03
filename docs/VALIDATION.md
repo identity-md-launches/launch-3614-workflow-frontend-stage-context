@@ -1,10 +1,38 @@
 # changeme site: validation record (chat redesign)
 
+## Review revision (2026-12-03)
+
+An independent review reopened the polish pass with two high findings and one advisory. Each was reproduced on this machine before it was changed.
+
+**Commands run, with results:**
+- `cd web && npm ci` installed from the lockfile.
+- `npm run build` (`tsc -b`, `vite build` into `../dist`, `scripts/manifest.mjs`) built without errors: `imd-deployment.json: 1 contract(s), 8 assets`.
+- `npx tsc -b` passed with no errors.
+- `npx vitest run`: 4 files, 31 of 31 tests pass. The first run had 2 failures, both in the queries of the never-before-run `test/polish.test.tsx`, not in the app. `/join with/` also matched the amount box's screen-reader label, and two buttons are named "add a wish" on a phone (the canvas link and the bottom bar). Both queries were narrowed.
+- Browser: Playwright 1.65.2 Chromium headless shell, installed outside the repository. External requests were aborted. It opened the committed `dist/` and a scratch copy built from the same source whose chain reads return stand-in data (2 built versions, open batch 3 with 2 wishes), at 1280×800, 390×844, 320×568 and 320×468.
+
+**Findings:**
+1. *Fine print and quiet line ellipsized at 320* (`styles.css` `.fine`, `.anyone`). Reproduced in part. With this machine's monospace the fine print measured 308px in a 308px box: it fit, with 0px to spare. The reviewer's slightly wider font cut it with "…". Fixed: `overflow: hidden; text-overflow: ellipsis` removed from both, and the gutter under 380px set to 4px for `.composer` and `.anyone`. At 320 the fine print text is 307.3px in a 312px box and the quiet line 297.6px in 312px, scrollWidth ≤ clientWidth for both. Both stay 11px on one line, and even a 4px overflow would show in the gutter rather than be cut.
+2. *50vh overrode 50dvh* (`styles.css`, phone `.log`). Reproduced: computed min-height was 284px at 320×568 and 422px at 390×844, i.e. 50vh. Fixed in two parts. First, the vh fallback now comes before the `@supports (height: 100dvh)` rule, so dvh wins. Second, the measurement showed that a hard 50dvh floor still hides the composer on a short visible height. At 320×468 the composer ended at 509px, 41px below the visible bottom, and with three lines typed at 320×568 it ended at 605px. So the floor is now a starting size (`flex: 1 1 50dvh; min-height: 0`): the chat is at least half the screen where both fit (569/844 = 0.67, 293/568 = 0.52) and gives way otherwise. The composer now ends exactly at the visible bottom (568, 468) in every measured state. On each of two opens the newest bubble is fully visible and no bubble is cut at the top (320×468: log 130 to 323, newest bubble 140 to 242).
+3. *Version text hidden at 320* (advisory, `styles.css`). Reproduced, and judged real. Fixed: "2/2" now shows at 12px grey at 320, at x 130 to 152; the second arrow ends at 182 and the right-hand buttons start at 212. Measuring the connected states found a real limit, though. With a 14-character wallet name or "switch network" the label is squeezed to 0px, and the right-hand buttons overlapped the "›" arrow by 5px (that overlap existed before this change too). So under 380px the label is visually hidden only when the wallet label is longer than 10 characters or the button says "switch network" (`.bar.crowded`, `App.tsx`). With a wallet button in the bar its buttons use 6px side padding. Measured at 320: shortened address, label hidden, arrow ends at 154, buttons start at 184. "alice.eth": label shown, arrow ends at 182, buttons start at 202. 14-character name or "switch network": label hidden, arrow ends at 154, buttons start at 157. No overlap and no bar overflow in any state.
+
+**taste@1 probe** on the rebuilt export: 15 of 16 checks pass. The one failure is `type-faces` "monospace prose", the brief's monospace look (unchanged). Layout reports no horizontal scroll at 320, 390 or 1440 and no text cut off. The 390 screenshot shows the first screen: name, "this site is ____", "add a wish" and the progress line.
+
+**Better Interface, applied to these changes:**
+- Accessibility: the hidden version text stays readable by screen readers; nothing else changed.
+- Layout: dvh with a vh fallback, the safe-area padding unchanged, the composer always within the visible height.
+- Writing: the required text is never truncated.
+- Typography: no new sizes, still six.
+- Colors: unchanged.
+- UI: the name stays the strongest thing in the bar.
+
+**Not performed:** a real iOS Safari or Android browser. The split between Safari's large and small viewports was approximated by a 320×468 viewport, and Chromium resolves vh and dvh to the same value. Live chain state was not read: the RPC was aborted in the browser checks, so the published state shows "could not read the contract" in the status line, which makes the 320×568 chat 250px tall without data.
+
 ## Polish pass (2026-12-03)
 
 Scope: version arrows, empty-version state, three share addresses, join row, bubble width, scroll on load, one continuous history, the "anyone can" wording, the phone sheet. Contract, `contributeTo`, exact approvals, the frame, the chat logic, the "?" view and the wallet view are unchanged. In the export the frame is `sandbox: "allow-scripts"` and `allow-same-origin` occurs 0 times. `contributeTo` appears once. No transaction was sent and no paid order placed.
 
-**Toolchain.** The sandbox proxy refused every outside host (registry.npmjs.org, mirrors, github.com, example.com: "Proxy CONNECT aborted"; the local RPC answered with an empty reply). So **`npm ci`, `tsc -b`, `vitest` and `npm run build` were not run**, and neither was any read of live chain state. The export was produced by patching, as described in `web/README.md`: Babel from Playwright's bundle compiled `App.tsx`/`Chat.tsx`, the result was spliced in place of the old App function, `node --check` passed on the bundle, and the manifest hashes were recomputed. New interaction tests (`web/test/polish.test.tsx`) are written but not yet run.
+**Toolchain.** The first pass could not reach the npm registry and patched the export by hand. The review revision below reached it, so the build, typecheck and tests have now run and `dist/` is a real build from the source.
 
 **Browser checks run** (Playwright Chromium, headless, external requests aborted), on the committed export at 1280×800, 390×844 and 320×568, and on a scratch copy whose chain reads return stand-in data (2 built versions, open batch 3 with 2 wishes):
 
@@ -12,13 +40,13 @@ Scope: version arrows, empty-version state, three share addresses, join row, bub
 | --- | --- |
 | arrow buttons | 24×24px, 1px solid black, at every width |
 | gap "changeme" → first arrow | 20px at 1280, 390 and 320 |
-| version text | 12px, rgb(102,102,102); "version 2 of 2" (desktop), "2/2" (390), hidden at 320 |
+| version text | 12px, rgb(102,102,102); "version 2 of 2" (desktop), "2/2" (390 and 320; see the revision below) |
 | before version 1 | no arrows; "no version yet" in grey on desktop; nothing on phones; "0/0" never in the page |
 | canvas before version 1 | "nobody has changed it yet. anyone can: add a wish." |
 | progress line | 12px, one line, not cut: "batch 3 · 0.2 of 0.5 imd · 3 wishes to go" (desktop), "batch 3 · 0.2 / 0.5 imd · 3 to go" (phones, minibar and sheet) |
-| quiet line / fine print | 11px, one line, not cut at 1280, 390 and 320 (after fixing a 4px overflow of the fine print at 320: gutter 8→6px) |
+| quiet line / fine print | 11px, one line at 1280, 390 and 320. At 320 the first pass left only 0-2px of spare room behind an ellipsis, and a reviewer's font cut both lines; fixed in the revision below |
 | buttons | "join", "send now · 0.5 imd" / "send · 0.5 imd", "add a wish": no wrap, no overflow |
-| phone sheet | top = bar bottom (48px); chat 544px/844 (0.64), 284px/568 (0.50) with no data; 569 (0.67) / 293 (0.52) with data; at the bottom on open; newest bubble fully visible; no bubble cut at the top; × closes it |
+| phone sheet | top = bar bottom (48px); chat 569px/844 (0.67) and 293px/568 (0.52) with data (re-measured in the revision); at the bottom on open; newest bubble fully visible; no bubble cut at the top; × closes it |
 | wish box | 1 line (43px) on phones, 2 (66px) on desktop, capped at 3 lines (90px) while typing; counter 8px/6px from its bottom right corner |
 | bubbles | widths follow the text (42px "ok" … 322px max at 1280 = 86% of the 374px log content) |
 | history | ‹ → bar "version 1 of 2", "version 1 built" line visible and bold; clicking "version 2 built" → "version 2 of 2"; `wishes` → bottom, latest version, panel open |

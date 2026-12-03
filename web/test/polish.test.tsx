@@ -57,7 +57,8 @@ describe("before version 1", () => {
     expect(document.querySelector(".canvas p")!.textContent).toBe("nobody has changed it yet. anyone can: add a wish.");
     expect(screen.getByText("anyone can change this site. add your wish below.")).toBeTruthy();
     expect(screen.getByLabelText("your wish").getAttribute("placeholder")).toBe("your wish for this site, e.g. make the background a sunset");
-    expect(screen.queryByText(/join with/)).toBeNull();
+    // no visible "join with … imd" line; only the amount box's screen-reader label says it
+    expect(screen.queryAllByText(/join with/).filter((e) => !e.classList.contains("sr-only"))).toHaveLength(0);
     expect(screen.getByText("0/140").closest(".wishbox")).toBeTruthy();
     expect(screen.getByText("join")).toBeTruthy();
   });
@@ -70,7 +71,7 @@ describe("before version 1", () => {
     expect(document.querySelector(".versions")).toBeNull();
     expect(document.body.textContent).not.toContain("0/0");
     expect(screen.getByText("batch 1 · 0.1 / 0.5 imd · 4 to go")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "add a wish" }));
+    fireEvent.click(document.querySelector(".minibar .btn")!);
     await screen.findByText(/fill in the blank/);
     expect(screen.getByText("send · 0.5 imd")).toBeTruthy();
     expect((screen.getByLabelText("your wish") as HTMLTextAreaElement).rows).toBe(1);

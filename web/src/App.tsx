@@ -216,13 +216,15 @@ export function App({ d }: { d: Deployment }) {
   const walletName = address ? names[address.toLowerCase()] ?? shortAddr(address) : "";
   // On a phone a long ens name would push the bar past the edge; the bar shows 0x1234…abcd and the wallet view keeps the full name.
   const barWallet = address && phone && walletName.length > 14 ? shortAddr(address) : walletName;
+  // At 320 the version text ("2/2") only fits beside a wallet label of up to 10 characters; past that, or with "switch network", the bar is crowded.
+  const crowded = phone && isConnected && (wrongChain || barWallet.length > 10);
   const count = versions.length;
   const vNum = shown === null ? count : shown + 1;
   const priceText = snap?.price ? fmt(snap.price) : "…";
 
   return (
     <div className={`app${view ? " open" : ""}${phone ? " phone" : ""}`}>
-      <header className="bar">
+      <header className={`bar${crowded ? " crowded" : ""}`}>
         <span className="brand">changeme</span>
         {count > 0 ? (
           <div className="versions" role="group" aria-label="versions">

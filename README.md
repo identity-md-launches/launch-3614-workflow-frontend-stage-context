@@ -12,19 +12,19 @@ Link preview: the three share addresses in `web/index.html` (and the committed `
 
 Changed only: the version arrows in the bar, the empty-version state, the three share addresses, the join row, bubble width, the scroll position, one continuous history linked to the arrows, the "anyone can" wording and the phone sheet. Contract `0x23356e4960e00314949049ecf4651bd284294639`, the `contributeTo` call, exact approvals, the frame (`sandbox="allow-scripts"`, never `allow-same-origin`), the "?" view and the wallet view are unchanged. No transaction was sent and no paid order placed.
 
-Measured in headless Chromium on the committed export (`dist/`) at 1280×800, 390×844 and 320×568. The published state has no version yet, so the bar and the history were also measured on a scratch copy of the same export whose chain reads return stand-in data (two built versions, an open batch with two wishes):
+Measured in headless Chromium on the committed export (`dist/`) at 1280×800, 390×844 and 320×568 (and 320×468, about the visible height of a 568px phone with Safari's toolbars showing). Revised after review on 2026-12-03, with the export now rebuilt from source by `npm run build`. The published state has no version yet, so the bar and the history were also measured on a scratch copy of the same export whose chain reads return stand-in data (two built versions, an open batch with two wishes):
 
 | What | 1280 | 390 | 320 |
 | --- | --- | --- | --- |
 | arrow buttons | 24×24px, `1px solid rgb(0,0,0)` | 24×24px, 1px black | 24×24px, 1px black |
 | gap from "changeme" to the first arrow | 20px | 20px | 20px |
-| version text | 12px, `rgb(102,102,102)` | 12px grey ("2/2") | hidden (screen readers only) |
+| version text | 12px, `rgb(102,102,102)` | 12px grey ("2/2") | 12px grey ("2/2", x 130 to 152; the right-hand buttons start at x 212). Visually hidden only when a wallet label over 10 characters or "switch network" fills the bar |
 | before version 1 | "no version yet", 12px grey, no arrows | nothing, no arrows | nothing, no arrows |
 | open sheet: top edge / bar bottom | panel 48 / 48 | 48 / 48 (covers all under the bar) | 48 / 48 |
-| open sheet: chat height | 476px of 800 (502 with data) | 544px of 844 = 0.64 (569 = 0.67 with data) | 284px of 568 = 0.50 (293 = 0.52 with data) |
+| open sheet: chat height | 476px of 800 (502 with data) | 569px of 844 = 0.67 with data (544 without) | 293px of 568 = 0.52 with data. At 320×468 it is 193px: the chat gives way so the composer still ends at the visible bottom (468) |
 | chat on open | at the bottom, newest bubble fully visible, no bubble cut at the top | same | same |
-| wish box | 66px (2 lines), 90px max typing | 43px (1 line), 90px max (3 lines) | 43px, 90px max |
-| text wrapping or cut | none: progress line, quiet line, "join", "send now · 0.5 imd", fine print all one line, no overflow | none ("send · 0.5 imd") | none (fine print 308px box, fits) |
+| wish box | 66px (2 lines), 90px max typing | 43px (1 line), 90px max (3 lines) | 43px, 90px max; with 3 lines typed the fine print still ends 12px above the visible bottom at 568 and at 468 |
+| text wrapping or cut | none: progress line, quiet line, "join", "send now · 0.5 imd", fine print all one line, no overflow | none ("send · 0.5 imd") | none, and no ellipsis anywhere: fine print text 307.3px in a 312px box, quiet line 297.6px in 312px (scrollWidth ≤ clientWidth for both) |
 | sideways scroll / page errors | none / 0 | none / 0 | none / 0 |
 
 The × closes the sheet (measured at 390 and 320). At 1280, "‹" moved the chat to the "version 1 built" line (visible, bold) and the bar read "version 1 of 2"; clicking "version 2 built" showed version 2; `wishes` returned the chat to the bottom and the site to the latest version. One limit: on a phone the one-line wish box shows the start of its placeholder ("your wish for this site, e.g. …"); the full placeholder shows on a desktop (two lines) and as soon as the box is focused the placeholder gives way to typing. Details and the review: [docs/VALIDATION.md](docs/VALIDATION.md).

@@ -107,7 +107,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .line1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the fixed quiet line under the progress line: never scrolls away */
 .chat > .view-head { border-bottom: 0; padding-bottom: 4px; }
-.anyone { flex: none; padding: 0 var(--gap) 8px; font-size: var(--t-fine); color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: var(--line); }
+.anyone { flex: none; padding: 0 var(--gap) 8px; font-size: var(--t-fine); color: var(--quiet); white-space: nowrap; border-bottom: var(--line); }
 
 /* the chat */
 .log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--gap); display: flex; flex-direction: column; gap: 10px; }
@@ -145,7 +145,8 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
 .actions .amount { flex: none; width: 64px; min-height: var(--tap); padding: 4px 8px; text-align: center; }
 .actions .btn { flex: none; padding: 0 12px; white-space: nowrap; }
 .actions .btn-accent { flex: 1; min-width: 0; }
-.fine { font-size: var(--t-fine); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* required text: one line, never clipped or ellipsized */
+.fine { font-size: var(--t-fine); white-space: nowrap; }
 .status-line:empty { display: none; }
 
 /* the "?" view */
@@ -203,8 +204,11 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
   .canvas { padding: 32px 16px; }
   /* the open sheet covers everything under the bar; the chat takes what is left, at least half the screen */
   .panel { top: var(--bar); bottom: 0; left: 0; width: 100%; height: calc(100vh - var(--bar)); border-left: 0; }
-  @supports (height: 100dvh) { .panel { height: calc(100dvh - var(--bar)); } .log { min-height: 50dvh; } }
-  .log { min-height: 50vh; }
+  /* the chat starts from half the visible height and takes all that is left; on a short visible height (or while the wish
+     box grows) it gives way, so the composer is never pushed under the browser's own bar. The vh fallback comes first so
+     the dvh rule (the real visible height) wins wherever it is supported */
+  .log { flex: 1 1 50vh; min-height: 0; }
+  @supports (height: 100dvh) { .panel { height: calc(100dvh - var(--bar)); } .log { flex-basis: 50dvh; } }
   .composer { padding-bottom: calc(var(--gap) + env(safe-area-inset-bottom)); }
   .wishbox textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sheet-bg { align-items: flex-end; }
@@ -213,13 +217,17 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
 @media (max-width: 379px) {
   :root { --bar-gap: 4px; }
   .bar { padding-left: 8px; }
-  /* 320 wide: the two 11px lines stay on one line with tighter tracking and a 6-8px gutter */
-  .composer { padding-left: 6px; padding-right: 6px; }
-  .anyone { padding-left: 8px; padding-right: 8px; letter-spacing: -0.05em; }
+  /* 320 wide: the two 11px lines stay on one line, uncut, with tighter tracking and a 4px gutter */
+  .composer { padding-left: 4px; padding-right: 4px; }
+  .anyone { padding-left: 4px; padding-right: 4px; letter-spacing: -0.05em; }
   .fine { letter-spacing: -0.075em; }
   .actions .btn { padding: 0 8px; }
   .actions .amount { width: 56px; }
   .bar .btn { padding: 0 8px; }
-  .versions .vlabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* the version text shows at 320 ("2/2", 12px grey); only when a wallet label longer than 10 characters or "switch network"
+     fills the right of the bar (.crowded, set in App.tsx) is there no room, and then it is read by screen readers only */
+  .bar.crowded .versions .vlabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* with a wallet or "switch network" in the bar its buttons tighten so a 14-character name never overlaps the arrows */
+  .bar:has(.bar-right .addr, .bar-right .btn-accent) .bar-right .btn { padding: 0 6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
