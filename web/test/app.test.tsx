@@ -16,7 +16,6 @@ vi.mock("../src/chain", () => ({
   readEnsCid: async () => null,
   readMintTxs: async () => ({ txs: { "1": "0x" + "11".repeat(32) }, next: 0n }),
   readNames: async (_c: unknown, a: string[]) => Object.fromEntries(a.map((x) => [x.toLowerCase(), x.toLowerCase() === OTHER.toLowerCase() ? "alice.eth" : null])),
-  readTokenUri: async () => "data:application/json;base64," + btoa(JSON.stringify({ name: "changeme", description: "x", background_color: "BFE3FF" })),
   jobCid: async () => null, projectHead: async () => null, readResultUri: async () => null, fetchResultDocument: async () => null,
 }));
 import { App } from "../src/App";
@@ -45,15 +44,15 @@ describe("the chat panel", () => {
     expect(await screen.findByText("<img src=x onerror=alert(1)>")).toBeTruthy();
     expect(container.querySelector("img[src=x]")).toBeNull();
     expect(screen.getByText("this site is owned by a contract, not a person.")).toBeTruthy();
-    expect(screen.getByText(/0\.5 imd sends yours now/)).toBeTruthy();
+    expect(screen.getByText("anyone can change it with a wish. from 0.1 imd you join a batch. it goes out when it reaches the price of one build (0.5 imd today). pay what is still missing and it goes out now. every wish mints a change nft.")).toBeTruthy();
     expect(screen.getByText("batch 1 · 0.1 of 0.5 imd · 4 wishes to go")).toBeTruthy();
     expect(screen.getByText("batch 1 · waiting")).toBeTruthy();
-    expect(screen.getByText("alice.eth")).toBeTruthy();
+    expect(await screen.findByText("alice.eth")).toBeTruthy();
     expect(screen.getByText("change #1 · 0.1 imd").closest("a")?.getAttribute("href")).toBe("https://etherscan.io/tx/0x" + "11".repeat(32));
     expect(screen.getByText("no version yet")).toBeTruthy();
     expect(screen.getByRole("button", { name: "wishes" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "join · 0.1 imd" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "send now · 0.5 imd" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "send now · 0.4 imd" })).toBeTruthy();
   });
 
   it("sending: approve exactly, bubble dashed with sending… once signed, solid with change #N when mined", async () => {
@@ -61,7 +60,7 @@ describe("the chat panel", () => {
     render(<App d={d} />);
     await screen.findByText(/fill in the blank/);
     fireEvent.change(box(), { target: { value: "make it blue" } });
-    fireEvent.click(screen.getByRole("button", { name: "send now · 0.5 imd" }));
+    fireEvent.click(screen.getByRole("button", { name: "send now · 0.4 imd" }));
     await flush(); await flush();
     expect(box().value).toBe("");
     const bubble = screen.getByText("make it blue").closest(".msg")!;
@@ -69,13 +68,14 @@ describe("the chat panel", () => {
     expect(bubble.textContent).toContain("sending…");
     expect(bubble.className).toContain("mine");
     const signs = h.s.calls.filter((c: any) => c.kind === "sign");
-    expect(signs.map((c: any) => [c.fn, c.args[1]])).toEqual([["approve", 5n * P], ["contributeTo", 5n * P]]);
+    expect(signs.map((c: any) => [c.fn, c.args[1]])).toEqual([["approve", 4n * P], ["contributeTo", 4n * P]]);
+    expect(signs[1].args).toEqual(["make it blue", 4n * P, 5n * P, 1n, 1n, []]);
     const hash = "0x" + (2).toString(16).padStart(64, "0");
-    await act(async () => { h.s.land(hash, [mintLog(2n, ME, 1n, 5n * P, "make it blue")]); });
+    await act(async () => { h.s.land(hash, [mintLog(2n, ME, 1n, 4n * P, "make it blue")]); });
     await flush();
     const done = screen.getByText("make it blue").closest(".msg")!;
     expect(done.className).not.toContain("sending");
-    expect(done.textContent).toContain("change #2 · 0.5 imd");
+    expect(done.textContent).toContain("change #2 · 0.4 imd");
   });
 
   it("a rejected prompt removes nothing, puts the text back and says why in one line", async () => {
@@ -125,8 +125,9 @@ describe("bar, views and wallet", () => {
     await screen.findByText(/fill in the blank/);
     fireEvent.click(screen.getByRole("button", { name: "what is this" }));
     expect(screen.getByText("what is this")).toBeTruthy();
-    expect(screen.getByText(/0\.5 imd sends your wish now\./)).toBeTruthy();
-    expect(screen.getByText(/it goes out when it reaches 0\.5\./)).toBeTruthy();
+    const how = screen.getByText(/from 0\.1 imd you join a batch\./);
+    expect(how.innerHTML.split("<br>").slice(0, 2)).toEqual(["from 0.1 imd you join a batch.", "it goes out when it reaches the price of one build. pay what is still missing and it goes out now."]);
+    expect(how.textContent).not.toContain("sends your wish now");
     expect(screen.getByRole("link", { name: "how this was built" }).getAttribute("href")).toBe("https://explorer.imd.fun/jobs/04b0df4c-a8da-430a-94d0-8fdc0d8f9bcd");
     expect(screen.getByRole("link", { name: "contract" }).getAttribute("target")).toBe("_blank");
     const sw = screen.getByRole("switch");
@@ -145,7 +146,7 @@ describe("bar, views and wallet", () => {
     expect(document.getElementById("panel")!.hidden).toBe(false);
   });
 
-  it("wallet view: your wishes newest first, state in words, opensea link, refund only when allowed", async () => {
+  it("wallet view: your wishes newest first, a drawn card, the transaction link and no opensea link, refund only when allowed", async () => {
     connect();
     h.snap = snapshot([wish(1n, "first", OTHER), wish(2n, "mine waiting", ME, { refundableAt: 5000n }), wish(3n, "mine refundable", ME, { refundableAt: 10n })]);
     render(<App d={d} />);
@@ -155,7 +156,12 @@ describe("bar, views and wallet", () => {
     const rows = [...document.querySelectorAll(".mine-row")];
     expect(rows.map((r) => r.querySelector("strong")!.textContent)).toEqual(["change #3", "change #2"]);
     expect(rows[1].textContent).toContain("waiting in batch 1");
-    expect(rows[0].querySelector("a[href$='/3']")!.getAttribute("href")).toBe(`https://opensea.io/assets/ethereum/${CHANGEME}/3`);
+    expect(document.querySelector(".wallet a[href*='opensea']")).toBeNull();
+    expect(document.querySelector(".wallet img")).toBeNull();
+    const card = rows[0].querySelector(".nft")!;
+    expect([...card.children].map((c) => c.textContent)).toEqual(["changeme", "change #3", "mine refundable", "batch 1"]);
+    expect(card.getAttribute("aria-label")).toBe("change #3: mine refundable (batch 1)");
+    expect(rows[0].querySelector("button")!.textContent).toBe("refund 0.1 imd");
     expect(rows[1].querySelector("button")).toBeNull();
     fireEvent.click(rows[0].querySelector("button")!);
     await flush(); await flush();

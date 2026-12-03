@@ -106,7 +106,3 @@ export async function readNames(client: PublicClient, addrs: string[]): Promise<
   }));
   return out;
 }
-
-export function readTokenUri(client: PublicClient, d: Deployment, tokenId: bigint): Promise<string | null> {
-  return (client.readContract({ address: d.changeme.address, abi: d.changeme.abi, functionName: "tokenURI", args: [tokenId] } as any) as Promise<string>).catch(() => null);
-}

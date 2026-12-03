@@ -43,6 +43,9 @@ export function fmt(v: bigint, decimals = 18): string {
   return cut ? `${i}.${cut}` : i;
 }
 
+/** An exact amount in imd, every decimal kept (for the amount box and its limit). */
+export function fmtExact(v: bigint): string { return formatUnits(v, 18); }
+
 /** How many more minimum wishes the open batch needs. */
 export function wishesToGo(gap: bigint): bigint {
   if (gap <= 0n) return 0n;
@@ -223,16 +226,14 @@ export function canRefund(w: Wish, now: bigint): boolean {
   return w.remaining > 0n && now >= w.refundableAt;
 }
 
-/** The token's image as tokenURI returns it (a data: JSON); its own background colour when it has no image. */
-export function tokenArt(uri: string | null | undefined): { image: string | null; color: string | null } {
-  if (!uri) return { image: null, color: null };
-  try {
-    let json: any;
-    if (uri.startsWith("data:application/json;base64,")) json = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(uri.slice(29)), (c) => c.charCodeAt(0))));
-    else if (uri.startsWith("data:application/json,")) json = JSON.parse(decodeURIComponent(uri.slice(22)));
-    else return { image: null, color: null };
-    const img = typeof json.image === "string" && /^(data:image\/(svg\+xml|png|gif|webp)[;,]|https:\/\/)/.test(json.image) ? json.image : null;
-    const color = typeof json.background_color === "string" && /^[0-9a-fA-F]{6}$/.test(json.background_color) ? `#${json.background_color}` : null;
-    return { image: img, color };
-  } catch { return { image: null, color: null }; }
+/**
+ * What "send now" pays: the live price minus the open batch's current credit (availableFunding),
+ * never less than the contract's minimum entry of 0.1 imd. Null while the price or batch is unknown.
+ * It is also the most the "join" amount may be, so nobody overpays a batch.
+ */
+export function remainder(s: Snapshot | null): bigint | null {
+  const open = s?.rounds.find((r) => r.id === s.openRound);
+  if (!s || !open || !s.price) return null;
+  const gap = s.price > open.available ? s.price - open.available : 0n;
+  return gap < MIN_ENTRY ? MIN_ENTRY : gap;
 }

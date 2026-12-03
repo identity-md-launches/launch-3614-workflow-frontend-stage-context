@@ -3,8 +3,8 @@ import { useAccount, useConfig, useDisconnect, usePublicClient } from "wagmi";
 import { getWalletClient } from "wagmi/actions";
 import type { PublicClient } from "viem";
 import { DEPLOYMENT_BLOCK, IPFS_GATEWAY, type Deployment } from "./config";
-import { readSnapshot, readEnsCid, jobCid, readMintTxs, readNames, readTokenUri } from "./chain";
-import { fmt, shortAddr, type Snapshot, type Wish } from "./logic";
+import { readSnapshot, readEnsCid, jobCid, readMintTxs, readNames } from "./chain";
+import { fmtExact, remainder, shortAddr, type Snapshot, type Wish } from "./logic";
 import { describeLogs, errorText } from "./receipts";
 import { sendCall, type Call } from "./send";
 import { armSound, pop, readSoundPref, writeSoundPref } from "./sound";
@@ -29,7 +29,6 @@ export function App({ d }: { d: Deployment }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [txs, setTxs] = useState<Record<string, string>>({});
   const [names, setNames] = useState<Record<string, string | null>>({});
-  const [uris, setUris] = useState<Record<string, string | null>>({});
   const [ensCid, setEnsCid] = useState<string | null | undefined>(undefined);
   const [shown, setShown] = useState<number | null>(null); // index into versions; null = the live ENS site
   const [cids, setCids] = useState<Record<string, string | null>>({});
@@ -99,18 +98,6 @@ export function App({ d }: { d: Deployment }) {
   }, [sel, cids]);
   const frameCid = sel ? (sel.jobId ? cids[sel.jobId] ?? null : null) : ensCid ?? null;
 
-  // The wallet view reads each of the wallet's change nfts as tokenURI returns it.
-  useEffect(() => {
-    if (view !== "wallet" || !address || !snap) return;
-    const me = address.toLowerCase();
-    for (const r of snap.rounds) for (const w of r.wishes) {
-      const k = w.tokenId.toString();
-      if (w.contributor.toLowerCase() === me && !(k in uris)) {
-        setUris((o) => ({ ...o, [k]: null }));
-        readTokenUri(client, d, w.tokenId).then((u) => setUris((o) => ({ ...o, [k]: u })));
-      }
-    }
-  }, [view, address, snap, uris, client, d]);
   useEffect(() => { if (!isConnected && view === "wallet") setView("chat"); }, [isConnected, view]);
   // Escape closes the side panel (the connect sheet handles its own Escape first).
   useEffect(() => {
@@ -146,8 +133,13 @@ export function App({ d }: { d: Deployment }) {
     return sendCall(client as any, wallet as any, { imd: d.imd.address, changeme: d.changeme }, address, call, hooks);
   }
 
-  /** A wish: approve, sign, then the bubble appears dashed at once and turns solid when mined. */
-  async function wish(amount: bigint) {
+  /**
+   * A wish: approve, sign, then the bubble appears dashed at once and turns solid when mined.
+   * `amount` is what the visitor saw on the button or typed. It never exceeds what the open batch still
+   * needs: if the batch moved since (a wish arrived, the price changed) nothing is sent and the new
+   * amount shows.
+   */
+  async function wish(amount: bigint, now: boolean) {
     if (!address || !isConnected) return setConnectOpen(true);
     if (wrongChain) return setLine({ kind: "err", text: `switch your wallet to ${d.network.name.toLowerCase()} first.` });
     const text = draft;
@@ -159,7 +151,9 @@ export function App({ d }: { d: Deployment }) {
       if (fresh) setSnap(fresh);
       const open = fresh?.rounds.find((r) => r.id === fresh.openRound);
       if (!fresh || !open || !fresh.price) throw new Error("the build price is unavailable right now.");
-      const pay = amount === -1n ? fresh.price : amount;
+      const rest = remainder(fresh)!;
+      if (now ? amount !== rest : amount > rest) throw new Error(`the batch changed: it now needs ${fmtExact(rest)} imd. check the amount and send again.`);
+      const pay = amount;
       const out = await run({ functionName: "contributeTo", args: [text, pay, fresh.price, fresh.openRound, BigInt(open.wishCount), []], approve: pay }, {
         step: (t) => setLine({ kind: "step", text: t }),
         signed: (hash) => { setDraft(""); setPending((ps) => [...ps, { key, text, amount: pay, hash }]); setLine({ kind: "step", text: "sending…" }); },
@@ -220,7 +214,6 @@ export function App({ d }: { d: Deployment }) {
   const crowded = phone && isConnected && (wrongChain || barWallet.length > 10);
   const count = versions.length;
   const vNum = shown === null ? count : shown + 1;
-  const priceText = snap?.price ? fmt(snap.price) : "…";
 
   return (
     <div className={`app${view ? " open" : ""}${phone ? " phone" : ""}`}>
@@ -267,13 +260,13 @@ export function App({ d }: { d: Deployment }) {
           <Chat snap={snap} loadError={loadError} txs={txs} names={names} account={address} explorer={explorer} pending={pending}
             draft={draft} setDraft={setDraft} amountText={amountText} setAmountText={setAmountText} line={line} busy={busy}
             wallet={walletState} chainName={d.network.name}
-            onJoin={(a) => wish(a)} onSendNow={() => wish(-1n)} onConnect={() => setConnectOpen(true)}
+            onJoin={(a, now) => wish(a, now)} onConnect={() => setConnectOpen(true)}
             phone={phone} shownVersion={shown === null ? null : BigInt(shown + 1)} jump={jump} onPickVersion={pickVersion}
             head={<>{head(<Progress snap={snap} short={phone} />)}<p className="anyone">{ANYONE}</p></>} />
         )}
-        {view === "about" && <About price={priceText} contractUrl={contractUrl} sound={sound} setSound={(on) => { writeSoundPref(on); setSoundState(on); }} head={head(<h2 className="h grow">?</h2>)} />}
+        {view === "about" && <About contractUrl={contractUrl} sound={sound} setSound={(on) => { writeSoundPref(on); setSoundState(on); }} head={head(<h2 className="h grow">?</h2>)} />}
         {view === "wallet" && address && (
-          <WalletView title={walletName} snap={snap} account={address} txs={txs} uris={uris} explorer={explorer} contract={d.changeme.address} busy={busy}
+          <WalletView title={walletName} snap={snap} account={address} txs={txs} explorer={explorer} busy={busy}
             onRefund={(w: Wish) => action({ functionName: "refund", args: [w.tokenId] })}
             onShowVersion={(v) => setShown(Number(v) - 1 >= versions.length - 1 ? null : Number(v) - 1)}
             onDisconnect={() => { disconnect(); setView("chat"); }}

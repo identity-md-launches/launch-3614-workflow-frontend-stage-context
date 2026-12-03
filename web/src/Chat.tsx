@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { parseUnits, type Hash } from "viem";
-import { checkWish, fmt, progressLine, roundDivider, shortAddr, MAX_WISH, MIN_ENTRY, RoundState, type Snapshot, type Wish } from "./logic";
+import { checkWish, fmt, fmtExact, progressLine, remainder, roundDivider, shortAddr, MAX_WISH, MIN_ENTRY, RoundState, type Snapshot, type Wish } from "./logic";
 import { EXPLORER_JOBS } from "./config";
 
 export type Pending = { key: string; text: string; amount: bigint; hash?: Hash; tokenId?: bigint };
@@ -9,7 +9,7 @@ export type WalletState = "disconnected" | "wrong-chain" | "ready";
 
 export const INTRO = [
   "this site is owned by a contract, not a person.",
-  "anyone can change it with a wish. {price} imd sends yours now. from 0.1 you join a batch that goes out when it is full. every wish mints a change nft.",
+  "anyone can change it with a wish. from 0.1 imd you join a batch. it goes out when it reaches the price of one build ({price} imd today). pay what is still missing and it goes out now. every wish mints a change nft.",
   "the page on the left is built by strangers. never connect a wallet inside it.",
 ];
 
@@ -33,11 +33,11 @@ export type ChatProps = {
   busy: boolean;
   wallet: WalletState;
   chainName: string;
-  onJoin: (amount: bigint) => void;
-  onSendNow: () => void;
+  /** One path for both buttons: contributeTo with `amount`, approving exactly `amount`. `now` is true when it fills the batch. */
+  onJoin: (amount: bigint, now: boolean) => void;
   onConnect: () => void;
   head: React.ReactNode;
-  /** Phone layout: short labels ("send · 0.5 imd"), a one-line wish box. */
+  /** Phone layout: short labels ("send · 0.4 imd"), a one-line wish box. */
   phone?: boolean;
   /** The version shown on the left; null is the latest. Its line in the chat is marked. */
   shownVersion?: bigint | null;
@@ -80,9 +80,25 @@ export function Chat(p: ChatProps) {
   const s = p.snap;
   const price = s?.price ?? null;
   const check = checkWish(p.draft);
+  // What the open batch still needs: "send now" pays exactly this, and "join" may not go above it.
+  const rest = remainder(s);
   const amount = parseAmount(p.amountText);
-  const amountOk = amount !== null && amount >= MIN_ENTRY;
-  const ready = !!s && !!price && !p.busy && p.wallet !== "wrong-chain";
+  const amountOk = amount !== null && amount >= MIN_ENTRY && (rest === null || amount <= rest);
+  const fills = amountOk && rest !== null && amount === rest;
+  // The amount box never holds more than the remainder: typing past it, or a wish arriving, brings it down.
+  // When the box brings a typed amount down, the status line says why (it is announced: role="status").
+  const [capped, setCapped] = useState(false);
+  const setAmount = (t: string) => {
+    const v = parseAmount(t);
+    const over = v !== null && rest !== null && v > rest;
+    setCapped(over);
+    p.setAmountText(over ? fmtExact(rest!) : t);
+  };
+  useEffect(() => {
+    const v = parseAmount(p.amountText);
+    if (v !== null && rest !== null && v > rest) p.setAmountText(fmtExact(rest));
+  }, [rest]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ready = !!s && !!price && rest !== null && !p.busy && p.wallet !== "wrong-chain";
   const me = p.account?.toLowerCase();
   // One continuous history: every batch oldest first, the open batch always last, at the bottom.
   const isOpenRound = (r: { id: bigint; state: RoundState }) => !!s && r.state === RoundState.Open && r.id === s.openRound;
@@ -167,7 +183,9 @@ export function Chat(p: ChatProps) {
   const blocker = !s ? (p.loadError ?? "reading the contract…")
     : !price ? "the build price is unavailable right now, so wishes are paused."
     : p.wallet === "wrong-chain" ? `switch your wallet to ${p.chainName.toLowerCase()} in the bar to send.` : "";
-  const msgLine = p.line?.text || (check.message ? check.message : amountOk ? blocker : "join with at least 0.1 imd.");
+  const restText = rest !== null ? fmt(rest) : "…";
+  const capNote = capped && fills ? `${restText} imd is all this batch still needs.` : "";
+  const msgLine = p.line?.text || (check.message ? check.message : amountOk ? blocker || capNote : "join with at least 0.1 imd.");
   const lineErr = p.line?.kind === "err" || !!check.message || !amountOk;
 
   return (
@@ -200,7 +218,7 @@ export function Chat(p: ChatProps) {
         ))}
         <li ref={spacer} className="spacer" aria-hidden="true" style={{ display: "none" }} />
       </ol>
-      <form className="composer" onSubmit={(e) => { e.preventDefault(); if (ready && check.ok && amountOk && amount) act(() => p.onJoin(amount))(); }}>
+      <form className="composer" onSubmit={(e) => { e.preventDefault(); if (ready && check.ok && amountOk && amount) act(() => p.onJoin(amount, fills))(); }}>
         <label htmlFor={ids.wish} className="sr-only">your wish</label>
         <div className="wishbox">
           <textarea id={ids.wish} ref={box} value={p.draft} rows={p.phone ? 1 : 2} maxLength={MAX_WISH + 20} spellCheck={false} autoCapitalize="none" autoComplete="off"
@@ -210,11 +228,11 @@ export function Chat(p: ChatProps) {
           <span id={ids.count} className="count num" aria-label={`${p.draft.length} of ${MAX_WISH} characters`}>{p.draft.length}/{MAX_WISH}</span>
         </div>
         <div className="actions">
-          <label htmlFor={ids.amount} className="sr-only">amount to join with, in imd</label>
+          <label htmlFor={ids.amount} className="sr-only">{`amount to join with, in imd, from 0.1 to ${restText}`}</label>
           <input id={ids.amount} className="amount num" inputMode="decimal" value={p.amountText} aria-invalid={!amountOk} autoComplete="off"
-            onChange={(e) => p.setAmountText(e.target.value.replace(",", "."))} />
+            onChange={(e) => setAmount(e.target.value.replace(",", "."))} />
           <button type="submit" className="btn" aria-label={`join · ${amountOk ? fmt(amount!) : "0.1"} imd`} disabled={!ready || !check.ok || !amountOk}>join</button>
-          <button type="button" className="btn btn-accent" aria-label={`send now · ${price ? fmt(price) : "…"} imd`} disabled={!ready || !check.ok} onClick={act(p.onSendNow)}>{p.phone ? "send" : "send now"} · {price ? fmt(price) : "…"} imd</button>
+          <button type="button" className="btn btn-accent" aria-label={`send now · ${restText} imd`} disabled={!ready || !check.ok} onClick={act(() => p.onJoin(rest!, true))}>{p.phone ? "send" : "send now"} · {restText} imd</button>
         </div>
         <p id={ids.help} className={`small status-line ${lineErr ? "err" : "muted"}`} role="status">{msgLine}</p>
         <p id={ids.fine} className="fine muted">exact approval. a batch fails if one wish is refused.</p>

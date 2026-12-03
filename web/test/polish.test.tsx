@@ -17,7 +17,6 @@ vi.mock("../src/chain", () => ({
   readEnsCid: async () => null,
   readMintTxs: async () => ({ txs: {}, next: 0n }),
   readNames: async (_c: unknown, a: string[]) => Object.fromEntries(a.map((x) => [x.toLowerCase(), null])),
-  readTokenUri: async () => null,
   jobCid: async () => null, projectHead: async () => null, readResultUri: async () => null, fetchResultDocument: async () => null,
 }));
 import { App } from "../src/App";
@@ -73,7 +72,7 @@ describe("before version 1", () => {
     expect(screen.getByText("batch 1 · 0.1 / 0.5 imd · 4 to go")).toBeTruthy();
     fireEvent.click(document.querySelector(".minibar .btn")!);
     await screen.findByText(/fill in the blank/);
-    expect(screen.getByText("send · 0.5 imd")).toBeTruthy();
+    expect(screen.getByText("send · 0.4 imd")).toBeTruthy();
     expect((screen.getByLabelText("your wish") as HTMLTextAreaElement).rows).toBe(1);
     expect(screen.getByText("exact approval. a batch fails if one wish is refused.")).toBeTruthy();
   });

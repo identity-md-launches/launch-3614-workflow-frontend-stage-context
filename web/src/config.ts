@@ -71,7 +71,6 @@ export const DAY = 86400n;
 /** Where "see the job" and "how this was built" open. */
 export const EXPLORER_JOBS = "https://explorer.imd.fun/jobs/";
 export const BUILT_BY_JOB = "04b0df4c-a8da-430a-94d0-8fdc0d8f9bcd";
-export const OPENSEA_ASSET = "https://opensea.io/assets/ethereum/";
 
 export const intakeAbi = [
   { type: "function", name: "priceOf", stateMutability: "view",

@@ -102,7 +102,7 @@ describe("outcomes come from the receipt's events", () => {
   });
 });
 
-import { progressLine, roundDivider, tokenArt, wishState } from "../src/logic";
+import { progressLine, remainder, roundDivider, wishState } from "../src/logic";
 import { readSoundPref, writeSoundPref, pop, POP } from "../src/sound";
 describe("chat wording", () => {
   const w = (o: any = {}) => ({ tokenId: 1n, wish: "x", cancelled: false, remaining: 10n ** 17n, refundableAt: 0n, contributor: "0x1", paid: 10n ** 17n, roundId: 1n, ...o });
@@ -121,10 +121,16 @@ describe("chat wording", () => {
     expect(wishState(w(), { state: 2, version: 4n } as any)).toEqual({ text: "built into version 4", version: 4n });
     expect(wishState(w(), { id: 1n, state: 0 } as any).text).toBe("waiting in batch 1");
   });
-  it("reads the token art as the contract returns it", () => {
-    const uri = "data:application/json;base64," + btoa(JSON.stringify({ name: "changeme", background_color: "BFE3FF" }));
-    expect(tokenArt(uri)).toEqual({ image: null, color: "#BFE3FF" });
-    expect(tokenArt("data:application/json," + encodeURIComponent(JSON.stringify({ image: "javascript:alert(1)" }))).image).toBeNull();
+  it("send now pays what the open batch still needs, never under the 0.1 minimum", () => {
+    const P = 10n ** 17n;
+    const at = (avail: bigint, price: bigint | null = 5n * P) => remainder({ ...base, price, rounds: [{ id: 2n, state: 0, wishes: [], available: avail }] });
+    expect(at(0n)).toBe(5n * P);
+    expect(at(P)).toBe(4n * P);
+    expect(at(45n * P / 10n)).toBe(P); // 0.05 missing: the contract's minimum entry is 0.1
+    expect(at(4n * P)).toBe(P);
+    expect(at(P, 6n * P)).toBe(5n * P); // follows the live price
+    expect(at(P, null)).toBeNull();
+    expect(remainder(null)).toBeNull();
   });
   it("sound: quiet, silent before a click, preference survives missing storage", () => {
     expect(POP.mine.peak).toBeLessThanOrEqual(0.05);

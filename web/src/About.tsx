@@ -1,7 +1,7 @@
 import { EXPLORER_JOBS, BUILT_BY_JOB } from "./config";
 
-/** The "?" view. Its words are the brief's, with the live price where it says 0.5. */
-export function About({ price, contractUrl, sound, setSound, head }: { price: string; contractUrl: string; sound: boolean; setSound: (on: boolean) => void; head: React.ReactNode }) {
+/** The "?" view. Its words are the brief's. */
+export function About({ contractUrl, sound, setSound, head }: { contractUrl: string; sound: boolean; setSound: (on: boolean) => void; head: React.ReactNode }) {
   return (
     <section className="view about" aria-labelledby="about-title">
       {head}
@@ -9,7 +9,7 @@ export function About({ price, contractUrl, sound, setSound, head }: { price: st
         <h2 id="about-title" className="h">what is this</h2>
         <p>a site nobody owns. a contract holds it. anyone can change it with a wish.</p>
         <h2 className="h">how</h2>
-        <p>{price} imd sends your wish now.<br />from 0.1 imd you join a batch. it goes out when it reaches {price}.<br />the imd swarm then rebuilds the site as the wishes ask.<br />every wish mints a change nft. every version is kept.</p>
+        <p>from 0.1 imd you join a batch.<br />it goes out when it reaches the price of one build. pay what is still missing and it goes out now.<br />the imd swarm then rebuilds the site as the wishes ask.<br />every wish mints a change nft. every version is kept.</p>
         <h2 className="h">what can go wrong</h2>
         <p>if the swarm refuses one wish, the whole batch fails and the imd is spent.<br />if a build never comes back, anyone can skip it after a day.</p>
         <h2 className="h">stay safe</h2>

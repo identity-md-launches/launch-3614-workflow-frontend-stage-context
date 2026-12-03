@@ -1,14 +1,27 @@
-import { canRefund, fmt, tokenArt, wishState, type Snapshot, type Wish } from "./logic";
-import { OPENSEA_ASSET } from "./config";
+import { canRefund, fmt, wishState, type Snapshot, type Wish } from "./logic";
+
+/**
+ * The change nft has no picture: its metadata is a name, the wish as description and a background colour.
+ * So the card is drawn here, in the site's look, from what the contract already told the page.
+ */
+export function ChangeCard({ w, version }: { w: Wish; version?: bigint }) {
+  const where = version !== undefined ? `version ${version}` : `batch ${w.roundId}`;
+  return (
+    <div className="nft" role="img" aria-label={`change #${w.tokenId}: ${w.wish} (${where})`}>
+      <span className="nft-name" aria-hidden="true">changeme</span>
+      <span className="nft-id num" aria-hidden="true">change #{w.tokenId.toString()}</span>
+      <span className="nft-wish" aria-hidden="true">{w.wish}</span>
+      <span className="nft-where num" aria-hidden="true">{where}</span>
+    </div>
+  );
+}
 
 export type WalletViewProps = {
   title: string;
   snap: Snapshot | null;
   account: string;
   txs: Record<string, string>;
-  uris: Record<string, string | null>;
   explorer: string;
-  contract: string;
   busy: boolean;
   onRefund: (w: Wish) => void;
   onShowVersion: (v: bigint) => void;
@@ -33,23 +46,17 @@ export function WalletView(p: WalletViewProps) {
               {mine.map((w) => {
                 const r = p.snap!.rounds.find((x) => x.id === w.roundId);
                 const st = wishState(w, r);
-                const art = tokenArt(p.uris[w.tokenId.toString()]);
                 const tx = p.txs[w.tokenId.toString()];
                 return (
                   <li key={w.tokenId.toString()} className="mine-row">
-                    {art.image
-                      ? <img className="nft" src={art.image} alt={`change #${w.tokenId}`} width={64} height={64} />
-                      : <span className="nft" style={art.color ? { background: art.color } : undefined} role="img" aria-label={`change #${w.tokenId}`}><span className="num">#{w.tokenId.toString()}</span></span>}
+                    <ChangeCard w={w} version={st.version} />
                     <div className="mine-body">
                       <p className="row-between"><strong className="num">change #{w.tokenId.toString()}</strong><span className="num small">{fmt(w.paid)} imd</span></p>
                       <p className="bubble-text">{w.wish}</p>
                       <p className="small">
                         {st.version !== undefined ? <button type="button" className="linkish" onClick={() => p.onShowVersion(st.version!)}>{st.text}</button> : st.text}
                       </p>
-                      <p className="small links-row">
-                        {tx && <a href={`${p.explorer}/tx/${tx}`} target="_blank" rel="noreferrer">transaction</a>}
-                        <a href={`${OPENSEA_ASSET}${p.contract}/${w.tokenId}`} target="_blank" rel="noreferrer">opensea</a>
-                      </p>
+                      {tx && <p className="small links-row"><a href={`${p.explorer}/tx/${tx}`} target="_blank" rel="noreferrer">transaction</a></p>}
                       {canRefund(w, now) && <button type="button" className="btn" disabled={p.busy} onClick={() => p.onRefund(w)}>refund {fmt(w.remaining)} imd</button>}
                     </div>
                   </li>

@@ -23,6 +23,7 @@
   --name-gap: 20px;
   --arrow: 24px;
   --mini: 64px;
+  --card: 128px;
   --tap: 44px;
   --gap: 12px;
   --panel-w: 400px;
@@ -160,7 +161,15 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
 /* the wallet view */
 .mine-list { display: flex; flex-direction: column; }
 .mine-row { display: flex; gap: var(--gap); padding: var(--gap); border-top: var(--line); }
-.nft { flex: none; width: 64px; height: 64px; border: var(--line); display: flex; align-items: center; justify-content: center; background: var(--accent); object-fit: cover; }
+/* the change nft, drawn in the page: a light blue square, 2px black line, monospace */
+.nft {
+  flex: none; width: var(--card); height: var(--card); border: var(--line); background: var(--accent);
+  display: flex; flex-direction: column; gap: 2px; padding: 8px; overflow: hidden; font-size: var(--t-fine); line-height: 1.35;
+}
+.nft-name { font-size: var(--t-small); font-weight: 700; }
+/* 128px less border and padding leaves 108px: name, id and footer take 52, so the wish gets three whole lines, then an ellipsis */
+.nft-wish { flex: none; margin-top: 4px; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.nft-where { margin-top: auto; color: var(--muted); }
 .mine-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
 .mine-body > .btn { align-self: flex-start; margin-top: 4px; }
 .bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; }
