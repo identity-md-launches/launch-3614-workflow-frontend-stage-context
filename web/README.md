@@ -21,7 +21,7 @@ npm run preview        # serves ../dist at http://localhost:4173
 
 - `src/config.ts` loads `imd-deployment.json` (no address, chain id or ABI is repeated in source) and holds the few constants that are not deployment data: Intake address and action ids (compiled into the contract, used only to read the live price), job API, IPFS gateway, ENS name and explorer URL prefix.
 - `src/chain.ts` reads the contract every 15 seconds while the tab is visible (`App.tsx`), ENS primary names of senders, the minting transaction of every change from `ReceiptMinted` logs, and `tokenURI` for the wallet view.
-- `src/send.ts` is the only write path: approve exactly the amount when the allowance is short, simulate, sign, wait, read the outcome from the receipt's events. The page never asks for a message or typed-data signature, and its only contract writes are `approve`, `contributeTo` and, in the wallet view, `refund`. Keeper calls (`dispatch`, `fundShortfall`, `skip`, `retry`, `proveJobOnly`) are not offered; `contributeTo` sends a full batch itself.
+- `src/send.ts` is the only write path: approve exactly the amount when the allowance is short, then (after an approval) let the caller re-read the batch and stop or refresh the call, then simulate, sign, wait and read the outcome from the receipt's events. The page never asks for a message or typed-data signature, and its only contract writes are `approve`, `contributeTo` and, in the wallet view, `refund`. Keeper calls (`dispatch`, `fundShortfall`, `skip`, `retry`, `proveJobOnly`) are not offered; `contributeTo` sends a full batch itself.
 - Wishes are sent with `contributeTo(wish, amount, livePrice, openRound, wishCount, [])`, bound to the batch the visitor saw.
 - `src/sound.ts`: two Web Audio pops (no files), only after a click, switchable in "?", preference in `localStorage` with an in-memory fallback.
 - Wallets: EIP-6963 extensions, "open in" links for MetaMask, Coinbase Wallet and Phantom on phones, Coinbase Smart Wallet (`src/ConnectSheet.tsx`). No relay or project id.
@@ -30,7 +30,7 @@ npm run preview        # serves ../dist at http://localhost:4173
 
 The link preview uses `https://changeme.imd.site/`: `og:image` (`…/og.png`), `og:url` and the canonical link. `twitter:image` and every address the code uses are unchanged.
 
-**The export is a real build.** The first 2026-12-03 polish pass could not reach the npm registry and patched `dist/` by hand. The review revision the same day ran `npm ci`, `npm run build` (which runs `tsc -b`), `npx tsc -b` and `npx vitest run` (31 of 31 tests pass, including `test/polish.test.tsx`), so `dist/` is now generated from the source as committed.
+**How the export was made.** The 2026-12-04 review revision could not reach the npm registry. It applied its changes to the source and the same changes by hand to `dist/assets/index-*.js` and `index-*.css`, then refreshed the hashes in `dist/imd-deployment.json`. It did not run `npm run build`, `tsc -b` or `vitest`; see `docs/VALIDATION.md`. The next `npm ci && npm run build` regenerates `dist/` from the source.
 
 ## Checks on the published build
 

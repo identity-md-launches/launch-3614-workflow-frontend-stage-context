@@ -147,14 +147,24 @@ export function App({ d }: { d: Deployment }) {
     setLine({ kind: "step", text: "reading the batch…" });
     const key = `p${Date.now()}`;
     try {
-      const fresh = await readSnapshot(client, d).catch(() => snap);
-      if (fresh) setSnap(fresh);
-      const open = fresh?.rounds.find((r) => r.id === fresh.openRound);
-      if (!fresh || !open || !fresh.price) throw new Error("the build price is unavailable right now.");
-      const rest = remainder(fresh)!;
-      if (now ? amount !== rest : amount > rest) throw new Error(`the batch changed: it now needs ${fmtExact(rest)} imd. check the amount and send again.`);
+      // The guard: send now pays exactly what the batch still needs; join pays at most that.
+      const check = (fresh: Snapshot | null) => {
+        if (fresh) setSnap(fresh);
+        const open = fresh?.rounds.find((r) => r.id === fresh.openRound);
+        if (!fresh || !open || !fresh.price) throw new Error("the build price is unavailable right now.");
+        const rest = remainder(fresh)!;
+        if (now ? amount !== rest : amount > rest) throw new Error(`the batch changed: it now needs ${fmtExact(rest)} imd. check the amount and send again.`);
+        return [text, amount, fresh.price, fresh.openRound, BigInt(open.wishCount), []];
+      };
+      const args = check(await readSnapshot(client, d).catch(() => snap));
       const pay = amount;
-      const out = await run({ functionName: "contributeTo", args: [text, pay, fresh.price, fresh.openRound, BigInt(open.wishCount), []], approve: pay }, {
+      const out = await run({ functionName: "contributeTo", args, approve: pay }, {
+        // The approval prompt can stay open while a wish lands or the price drops: read again before the second prompt.
+        approved: async () => {
+          const again = await readSnapshot(client, d).catch(() => null);
+          if (!again) throw new Error("could not read the batch again after the approval, so nothing else was sent. send again.");
+          return check(again);
+        },
         step: (t) => setLine({ kind: "step", text: t }),
         signed: (hash) => { setDraft(""); setPending((ps) => [...ps, { key, text, amount: pay, hash }]); setLine({ kind: "step", text: "sending…" }); },
       });

@@ -1,4 +1,4 @@
-import { canRefund, fmt, wishState, type Snapshot, type Wish } from "./logic";
+import { canRefund, fmt, fmtExact, wishState, type Snapshot, type Wish } from "./logic";
 
 /**
  * The change nft has no picture: its metadata is a name, the wish as description and a background colour.
@@ -7,10 +7,11 @@ import { canRefund, fmt, wishState, type Snapshot, type Wish } from "./logic";
 export function ChangeCard({ w, version }: { w: Wish; version?: bigint }) {
   const where = version !== undefined ? `version ${version}` : `batch ${w.roundId}`;
   return (
-    <div className="nft" role="img" aria-label={`change #${w.tokenId}: ${w.wish} (${where})`}>
+    <div className="nft" role="group" aria-label={`change #${w.tokenId} (${where})`}>
       <span className="nft-name" aria-hidden="true">changeme</span>
       <span className="nft-id num" aria-hidden="true">change #{w.tokenId.toString()}</span>
-      <span className="nft-wish" aria-hidden="true">{w.wish}</span>
+      {/* the whole wish is on the card: a long one scrolls inside the square (focus it and use the arrow keys) */}
+      <p className="nft-wish" tabIndex={0} role="group" aria-label="wish">{w.wish}</p>
       <span className="nft-where num" aria-hidden="true">{where}</span>
     </div>
   );
@@ -57,7 +58,7 @@ export function WalletView(p: WalletViewProps) {
                         {st.version !== undefined ? <button type="button" className="linkish" onClick={() => p.onShowVersion(st.version!)}>{st.text}</button> : st.text}
                       </p>
                       {tx && <p className="small links-row"><a href={`${p.explorer}/tx/${tx}`} target="_blank" rel="noreferrer">transaction</a></p>}
-                      {canRefund(w, now) && <button type="button" className="btn" disabled={p.busy} onClick={() => p.onRefund(w)}>refund {fmt(w.remaining)} imd</button>}
+                      {canRefund(w, now) && <button type="button" className="btn" disabled={p.busy} onClick={() => p.onRefund(w)}>refund {fmtExact(w.remaining)} imd</button>}
                     </div>
                   </li>
                 );

@@ -4,6 +4,14 @@ A website owned by one immutable Ethereum mainnet contract. Anyone contributes a
 
 ## The website
 
+### Review revision (2026-12-04)
+
+- After an approval prompt settles, the site reads the batch again before it asks for `contributeTo`. If the price fell or a wish arrived meanwhile, so that "send now" no longer equals the remainder or "join" exceeds it, nothing more is asked or sent. The draft stays, and the new amount shows (e.g. "send now · 0.2 imd" after a drop from 0.5 to 0.3 with 0.1 in). If the read fails, it also stops.
+- The wallet view's refund button shows the exact credit ("refund 0.10004567 imd") and may wrap inside its row.
+- The drawn change card holds the whole wish: the middle scrolls inside the 128px square, and it is keyboard-focusable with a focus ring.
+
+Checked again on a local stand-in, against the shipped bundle: a batch holding 0.1 shows send now 0.4, approves exactly 0.4 and sends `contributeTo` with 0.4. An empty batch approves exactly 0.5. No transaction was sent. **The npm registry was unreachable in this run, so `npm run build`, typecheck and vitest did not run.** `dist/` was patched to match the source. Commands, results and limits are in [docs/VALIDATION.md](docs/VALIDATION.md).
+
 ### Remainder pass (2026-12-03): "send now" pays what the batch still needs
 
 What changed: "send now" costs the live price minus the open batch's credit (`availableFunding(openRound)`), never under the 0.1 minimum, with the same `contributeTo` call and an exact approval of that amount; the "join" amount box starts at 0.1 and stops at that remainder, and a join of exactly the remainder is the same call as send now; the opening bubble and the "?" text name the price of one build; the wallet view draws the change nft card in the page (no image is looked for in the metadata), has no opensea link, keeps the transaction link, and shows "refund N imd" only for a wish whose unspent credit the contract allows to be claimed. Contract, frame and layouts are unchanged. No transaction was sent and no paid order placed.

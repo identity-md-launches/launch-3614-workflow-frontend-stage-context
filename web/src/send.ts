@@ -16,10 +16,16 @@ export type ClientLike = {
 };
 export type WalletLike = { writeContract(request: any): Promise<Hash> };
 export type Target = { imd: Address; changeme: { address: Address; abi: Abi } };
-export type Hooks = { step?(text: string): void; signed?(hash: Hash): void };
+/**
+ * `approved` runs after an approval prompt has settled and before the call is simulated: the state the
+ * amount was fixed against may have moved while the wallet was open. It returns the args to send (or
+ * nothing to keep them) and throws to stop before the second wallet prompt.
+ */
+export type Hooks = { step?(text: string): void; signed?(hash: Hash): void; approved?(): Promise<unknown[] | void> };
 export type Sent = { hash: Hash; events: { eventName: string; args: Record<string, any> }[] };
 
 export async function sendCall(client: ClientLike, wallet: WalletLike, t: Target, account: Address, call: Call, hooks: Hooks = {}): Promise<Sent> {
+  let args = call.args;
   if (call.approve) {
     const allowance: bigint = await client.readContract({ address: t.imd, abi: erc20Abi, functionName: "allowance", args: [account, t.changeme.address] });
     if (allowance < call.approve) {
@@ -30,10 +36,14 @@ export async function sendCall(client: ClientLike, wallet: WalletLike, t: Target
       const r = await client.waitForTransactionReceipt({ hash: h });
       const after: bigint = await client.readContract({ address: t.imd, abi: erc20Abi, functionName: "allowance", args: [account, t.changeme.address] });
       if (r.status !== "success" || after < call.approve) throw new Error("the approval did not take effect, so nothing else was sent.");
+      if (hooks.approved) {
+        hooks.step?.("approval landed. reading the batch again…");
+        args = (await hooks.approved()) ?? args;
+      }
     }
   }
   hooks.step?.("checking it with the contract…");
-  const { request } = await client.simulateContract({ account, address: t.changeme.address, abi: t.changeme.abi, functionName: call.functionName, args: call.args });
+  const { request } = await client.simulateContract({ account, address: t.changeme.address, abi: t.changeme.abi, functionName: call.functionName, args });
   hooks.step?.("confirm in your wallet.");
   const hash = await wallet.writeContract(request);
   hooks.signed?.(hash);

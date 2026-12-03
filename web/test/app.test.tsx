@@ -160,7 +160,8 @@ describe("bar, views and wallet", () => {
     expect(document.querySelector(".wallet img")).toBeNull();
     const card = rows[0].querySelector(".nft")!;
     expect([...card.children].map((c) => c.textContent)).toEqual(["changeme", "change #3", "mine refundable", "batch 1"]);
-    expect(card.getAttribute("aria-label")).toBe("change #3: mine refundable (batch 1)");
+    expect(card.getAttribute("aria-label")).toBe("change #3 (batch 1)");
+    expect(card.querySelector(".nft-wish")!.getAttribute("tabindex")).toBe("0");
     expect(rows[0].querySelector("button")!.textContent).toBe("refund 0.1 imd");
     expect(rows[1].querySelector("button")).toBeNull();
     fireEvent.click(rows[0].querySelector("button")!);
