@@ -4,6 +4,22 @@ A website owned by one immutable Ethereum mainnet contract. Anyone contributes a
 
 ## The website
 
+### Remainder pass (2026-12-03): "send now" pays what the batch still needs
+
+What changed: "send now" costs the live price minus the open batch's credit (`availableFunding(openRound)`), never under the 0.1 minimum, with the same `contributeTo` call and an exact approval of that amount; the "join" amount box starts at 0.1 and stops at that remainder, and a join of exactly the remainder is the same call as send now; the opening bubble and the "?" text name the price of one build; the wallet view draws the change nft card in the page (no image is looked for in the metadata), has no opensea link, keeps the transaction link, and shows "refund N imd" only for a wish whose unspent credit the contract allows to be claimed. Contract, frame and layouts are unchanged. No transaction was sent and no paid order placed.
+
+Checked on the local stand-in (`web/test/stand-in.ts`: wagmi, the wallet and the chain reads replaced, no network, nothing signed for real), in `web/test/remainder.test.tsx`:
+
+- a batch holding 0.1 at a 0.5 quote shows **"send now · 0.4 imd"** ("send · 0.4 imd" on a phone), approves exactly 0.4 (`approve(changeme, 0.4)`) and calls `contributeTo("make it blue", 0.4, 0.5, 1, 1, [])`;
+- an empty batch shows **"send now · 0.5 imd"** and approves exactly 0.5;
+- with 0.45 in, the button says 0.1 (the minimum); the label follows new wishes (0.4 → 0.3) and a new price (0.6) on the next read; a batch that moved before signing sends nothing and shows the new amount;
+- a 0.51234567 quote with 0.1 in shows "send now · 0.41234567 imd" and approves exactly 0.41234567 (the label used to cut this to 0.4123; fixed in review, `web/src/Chat.tsx:186`; the test fails on the old code);
+- the join box starts at 0.1, "2" comes down to 0.4 with "0.4 imd is all this batch still needs.", a join of 0.2 approves and sends 0.2, a join of 0.4 is the same call as send now.
+
+Commands run in `web/` on the final source: `npm ci` (ok), `npx vitest run` (5 files, 42 tests passed), `npm run typecheck` (`tsc -b`, no errors), `npm run build` (ok; export rewritten in `dist/`, asset URLs relative `./assets/…`, `opensea` appears 0 times in `dist/assets/*.js`).
+
+Limitations: the design probe (`taste.mjs`) and every rendered check could not run on this machine: Playwright's Chromium fails to start (`libglib-2.0.so.0: cannot open shared object file`), and system libraries cannot be installed here. So no screenshot or width measurement was made in this pass; the layout measurements above and in [docs/VALIDATION.md](docs/VALIDATION.md) are from the earlier pass. The only CSS change in this pass lets the accent button wrap inside itself when an exact amount is too long for one line; at 0.4 and 0.5 the label is as short as before. Better Interface review of this pass (six domains, source-level only): accessibility, the accessible names of "send now" and "join" and the status line now give the exact amount that is approved; layout, a long exact amount wraps inside the button instead of overflowing (`web/src/styles.css`, `.actions .btn-accent`); writing, the button and the status line show the same amount, and the wallet asks for that amount; typography and colors, unchanged; UI, the amount on the paid button matches the approval.
+
 The site is in `web/` (source, `package.json`, `package-lock.json`) and its static export in `dist/`. Install, preview and rebuild: see [web/README.md](web/README.md) (`cd web && npm ci && npm run build && npm run preview`). Design: [DESIGN.md](DESIGN.md). Checks and their results: [docs/VALIDATION.md](docs/VALIDATION.md).
 
 Link preview: the three share addresses in `web/index.html` (and the committed `dist/index.html`) are now `https://changeme.imd.site/`: `og:image` = `https://changeme.imd.site/og.png`, `og:url` = `https://changeme.imd.site/`, `<link rel="canonical">` = `https://changeme.imd.site/`. Nothing else changed: hosting, naming, `twitter:image` and every address the code uses are as before.
@@ -121,6 +137,7 @@ The constructor only writes its own storage. It calls no other contract and need
 - A batch is one request, and the Intake judges it whole: one wish it refuses makes it refuse the request and keep the price. The contract cannot judge a wish, so the protection is consent: `contributeTo` pools a payer only with the wishes they were shown, and a whole-quote payer may leave wishes out. A payer who joins with part of the price still shares the risk of wishes added after theirs.
 - Wishes are public, permanent and unmoderated text. Anything that shows them renders them as plain text.
 - The job price is read live from `priceOf` at every use and is never a constant; 0.5 IMD for both actions was the quote when this release was checked.
+- 'send now' pays what the open batch still needs: price minus availableFunding(openRound), never under 0.1. Checked on the local stand-in (web/test/remainder.test.tsx): a batch holding 0.1 at a 0.5 quote shows 'send now · 0.4 imd' ('send · 0.4 imd' on a phone), approves exactly 0.4 and calls contributeTo with 0.4; an empty batch shows 'send now · 0.5 imd' and approves exactly 0.5. The label shows every decimal of the amount it approves (a 0.51234567 quote with 0.1 in shows 'send now · 0.41234567 imd' and approves exactly 0.41234567).
 
 ### Operational responsibilities
 

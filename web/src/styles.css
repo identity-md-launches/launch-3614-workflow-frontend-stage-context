@@ -145,7 +145,8 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
 .actions { display: flex; gap: 8px; align-items: stretch; }
 .actions .amount { flex: none; width: 64px; min-height: var(--tap); padding: 4px 8px; text-align: center; }
 .actions .btn { flex: none; padding: 0 12px; white-space: nowrap; }
-.actions .btn-accent { flex: 1; min-width: 0; }
+/* the exact amount it approves can be long (e.g. 0.41234567); it then wraps inside the button instead of leaving the screen */
+.actions .btn-accent { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 /* required text: one line, never clipped or ellipsized */
 .fine { font-size: var(--t-fine); white-space: nowrap; }
 .status-line:empty { display: none; }

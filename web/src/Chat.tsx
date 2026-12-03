@@ -183,7 +183,7 @@ export function Chat(p: ChatProps) {
   const blocker = !s ? (p.loadError ?? "reading the contract…")
     : !price ? "the build price is unavailable right now, so wishes are paused."
     : p.wallet === "wrong-chain" ? `switch your wallet to ${p.chainName.toLowerCase()} in the bar to send.` : "";
-  const restText = rest !== null ? fmt(rest) : "…";
+  const restText = rest !== null ? fmtExact(rest) : "…";
   const capNote = capped && fills ? `${restText} imd is all this batch still needs.` : "";
   const msgLine = p.line?.text || (check.message ? check.message : amountOk ? blocker || capNote : "join with at least 0.1 imd.");
   const lineErr = p.line?.kind === "err" || !!check.message || !amountOk;
@@ -231,7 +231,7 @@ export function Chat(p: ChatProps) {
           <label htmlFor={ids.amount} className="sr-only">{`amount to join with, in imd, from 0.1 to ${restText}`}</label>
           <input id={ids.amount} className="amount num" inputMode="decimal" value={p.amountText} aria-invalid={!amountOk} autoComplete="off"
             onChange={(e) => setAmount(e.target.value.replace(",", "."))} />
-          <button type="submit" className="btn" aria-label={`join · ${amountOk ? fmt(amount!) : "0.1"} imd`} disabled={!ready || !check.ok || !amountOk}>join</button>
+          <button type="submit" className="btn" aria-label={`join · ${amountOk ? fmtExact(amount!) : "0.1"} imd`} disabled={!ready || !check.ok || !amountOk}>join</button>
           <button type="button" className="btn btn-accent" aria-label={`send now · ${restText} imd`} disabled={!ready || !check.ok} onClick={act(() => p.onJoin(rest!, true))}>{p.phone ? "send" : "send now"} · {restText} imd</button>
         </div>
         <p id={ids.help} className={`small status-line ${lineErr ? "err" : "muted"}`} role="status">{msgLine}</p>

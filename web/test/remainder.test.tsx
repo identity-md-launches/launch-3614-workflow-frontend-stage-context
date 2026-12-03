@@ -69,6 +69,20 @@ describe("send now pays the remainder", () => {
     expect(screen.getByText("send · 0.4 imd")).toBeTruthy();
   });
 
+  it("a quote with more than 4 decimals: the label shows the exact amount that is approved", async () => {
+    h.snap = snapshot([wish(1n, "first", OTHER)], { price: 512345670000000000n });
+    render(<App d={d} />);
+    await screen.findByText("first");
+    const btn = screen.getByRole("button", { name: "send now · 0.41234567 imd" });
+    expect(btn.textContent).toBe("send now · 0.41234567 imd");
+    fireEvent.change(box(), { target: { value: "make it blue" } });
+    fireEvent.change(amountBox(), { target: { value: "9" } });
+    expect(screen.getByRole("status").textContent).toBe("0.41234567 imd is all this batch still needs.");
+    fireEvent.click(btn);
+    await flush(); await flush();
+    expect(signs().map((c: any) => [c.fn, c.args[1]])).toEqual([["approve", 412345670000000000n], ["contributeTo", 412345670000000000n]]);
+  });
+
   it("never under the 0.1 minimum: with 0.45 of 0.5 in, it says 0.1", async () => {
     h.snap = snapshot([wish(1n, "first", OTHER)]);
     h.snap.rounds[0].available = 45n * P / 10n;
