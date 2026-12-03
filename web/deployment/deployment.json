@@ -1,0 +1,29 @@
+{
+  "chainId": 1,
+  "repoUrl": "https://github.com/identity-md-launches/launch-3609-workflow-contract-stage-context",
+  "version": 1,
+  "launchId": "691e661e-c8f4-4848-b591-ffdbfd659153",
+  "manifest": {
+    "kind": "evm_contracts",
+    "notes": "Changeme is the single immutable ERC-721 (name changeme, symbol CHANGE, uncapped, no owner, proxy, pause, fee or royalty). Its constructor takes no arguments. Anyone contributes a 1-140 character wish with at least 0.1 IMD and receives one CHANGE receipt; funded batches pay the Intake (0xa43e6F75ee006411F79Ac1C84120606C2330DE82) in IMD (0xD34a99Bc0f67aE1bbd63C660e6d0b0dd03E263B7), both constants in the source, to rebuild the site. The accepted source includes the two review fixes in src/Changeme.sol (batch-r1: contributeTo binds a contribution to the round the payer saw; recovery-r4: a late-proven success no longer becomes the parent again); neither changes the constructor, and the runtime is 24,457 bytes, under the EIP-170 limit. No token, pool, owner, ETH funding or initialization call.",
+    "contracts": [
+      {
+        "contract": "Changeme",
+        "constructorArgs": []
+      }
+    ]
+  },
+  "contracts": [
+    {
+      "name": "Changeme",
+      "txHash": "0x43743bac324a39555c0af745523bbfefbcda97b420328a377928298082710cc9",
+      "abiHash": "0e1b88fb27b0c0f587d8e4218a713b20cc2f3e185ae2d7f0bf94afa5b5ca5aa7",
+      "address": "0x23356e4960e00314949049ecf4651bd284294639",
+      "blockNumber": 26547643,
+      "creationCodeHash": "fa17510f503dd4aa5f8aff74619445742dd6f693e8a9a0be927e4b1bd2d86abf"
+    }
+  ],
+  "sourceCommit": "e39e30dbcdb197dea7d43357eef35eeb94a332a8",
+  "abiInstructions": "Build ABIs from this exact source commit; compare canonicalKeccak(abi) with abiHash. Verify deployed code on the stated chain before enabling transactions.",
+  "attestationHash": "a3471f892c2f671f08269de395063daeb3fc8ac242f774d0491382d7628b2510"
+}
