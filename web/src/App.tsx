@@ -9,7 +9,7 @@ import { describeLogs, errorText } from "./receipts";
 import { sendCall, type Call } from "./send";
 import { armSound, pop, readSoundPref, writeSoundPref } from "./sound";
 import { ConnectSheet } from "./ConnectSheet";
-import { Chat, Progress, type Line, type Pending, type WalletState } from "./Chat";
+import { ANYONE, Chat, Progress, type Line, type Pending, type WalletState } from "./Chat";
 import { About } from "./About";
 import { WalletView } from "./WalletView";
 
@@ -41,6 +41,9 @@ export function App({ d }: { d: Deployment }) {
   const [amountText, setAmountText] = useState("0.1");
   const [sound, setSoundState] = useState(readSoundPref);
   const [switching, setSwitching] = useState(false);
+  // Where the chat scrolls next: the open batch at the bottom or a version's line. Not stored: every load starts at the bottom.
+  const [jump, setJump] = useState<{ to: "bottom" | bigint; n: number }>({ to: "bottom", n: 0 });
+  const jumpTo = (to: "bottom" | bigint) => setJump((j) => ({ to, n: j.n + 1 }));
   const seen = useRef<Set<string> | null>(null);
   const mine = useRef<Set<string>>(new Set());
   const logFrom = useRef<bigint>(DEPLOYMENT_BLOCK);
@@ -190,6 +193,19 @@ export function App({ d }: { d: Deployment }) {
   }
 
   const toggle = (v: Exclude<View, null>) => setView((cur) => (cur === v ? null : v));
+  // Step through versions with the arrows; the chat follows to that version's line.
+  const step = (next: number | null) => { setShown(next); jumpTo(BigInt(next === null ? versions.length : next + 1)); };
+  // "version N built" in the chat shows that version on the left (on a phone the sheet closes so it can be seen).
+  const pickVersion = (v: bigint) => { const i = Number(v) - 1; setShown(i >= versions.length - 1 ? null : i); if (phone) setView(null); };
+  // "wishes" returns the chat to the open batch at the bottom; when it is already there it closes the panel.
+  const wishes = () => {
+    const log = document.querySelector(".log");
+    const atBottom = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+    if (view === "chat" && atBottom && shown === null) return setView(null);
+    setShown(null);
+    setView("chat");
+    jumpTo("bottom");
+  };
   const close = () => setView(null);
   const head = (extra?: React.ReactNode, label = "close the panel") => (
     <div className="view-head">
@@ -208,17 +224,19 @@ export function App({ d }: { d: Deployment }) {
     <div className={`app${view ? " open" : ""}${phone ? " phone" : ""}`}>
       <header className="bar">
         <span className="brand">changeme</span>
-        <div className="versions" role="group" aria-label="versions">
-          <button type="button" className="btn sq" aria-label="older version" disabled={!count || shown === 0 || (shown === null && count < 2)} onClick={() => setShown((i) => (i === null ? Math.max(0, count - 2) : Math.max(0, i - 1)))}>‹</button>
-          <span className="vlabel num" aria-live="polite">
-            <span className={phone ? "sr-only" : undefined}>{count ? `version ${vNum} of ${count}` : "no version yet"}</span>
-            {phone && <span aria-hidden="true">{`${vNum}/${count}`}</span>}
-          </span>
-          <button type="button" className="btn sq" aria-label="newer version" disabled={shown === null} onClick={() => setShown((i) => (i === null || i >= count - 2 ? null : i + 1))}>›</button>
-        </div>
+        {count > 0 ? (
+          <div className="versions" role="group" aria-label="versions">
+            <button type="button" className="arrow" aria-label="older version" disabled={shown === 0 || (shown === null && count < 2)} onClick={() => step(shown === null ? Math.max(0, count - 2) : Math.max(0, shown - 1))}>‹</button>
+            <span className="vlabel num" aria-live="polite">
+              <span className={phone ? "sr-only" : undefined}>{`version ${vNum} of ${count}`}</span>
+              {phone && <span aria-hidden="true">{`${vNum}/${count}`}</span>}
+            </span>
+            <button type="button" className="arrow" aria-label="newer version" disabled={shown === null} onClick={() => step(shown === null || shown >= count - 2 ? null : shown + 1)}>›</button>
+          </div>
+        ) : !phone && <span className="versions vlabel">no version yet</span>}
         <nav className="bar-right" aria-label="panels">
           <button type="button" className={`btn${view === "about" ? " on" : ""}`} aria-pressed={view === "about"} aria-label="what is this" onClick={() => toggle("about")}>?</button>
-          {!phone && <button type="button" className={`btn${view === "chat" ? " on" : ""}`} aria-pressed={view === "chat"} onClick={() => toggle("chat")}>wishes</button>}
+          {!phone && <button type="button" className={`btn${view === "chat" ? " on" : ""}`} aria-pressed={view === "chat"} onClick={wishes}>wishes</button>}
           {!isConnected ? <button type="button" className="btn" onClick={() => setConnectOpen(true)}>connect</button>
             : wrongChain ? <button type="button" className="btn btn-accent" onClick={switchChain} disabled={switching}>{switching ? "switching…" : phone ? "switch network" : `switch to ${d.network.name.toLowerCase()}`}</button>
             : <button type="button" className={`btn addr${view === "wallet" ? " on" : ""}`} aria-pressed={view === "wallet"} onClick={() => toggle("wallet")}>{barWallet}</button>}
@@ -231,14 +249,15 @@ export function App({ d }: { d: Deployment }) {
         ) : (
           <div className="canvas">
             <h1 className="display">this site is ____</h1>
-            <p>{ensCid === undefined && !sel ? "looking up the current version…" : sel ? "this version has no site to show yet." : "nobody has changed it yet."}</p>
+            <p>{ensCid === undefined && !sel ? "looking up the current version…" : sel ? "this version has no site to show yet."
+              : <>nobody has changed it yet. anyone can: <button type="button" className="linkish" onClick={() => { setView("chat"); jumpTo("bottom"); }}>add a wish</button>.</>}</p>
           </div>
         )}
       </main>
       {phone && !view && (
         <div className="minibar">
-          <Progress snap={snap} />
-          <button type="button" className="btn btn-accent" onClick={() => setView("chat")}>wish</button>
+          <Progress snap={snap} short />
+          <button type="button" className="btn btn-accent" onClick={() => { setView("chat"); jumpTo("bottom"); }}>add a wish</button>
         </div>
       )}
       <aside id="panel" className="panel" hidden={!view}>
@@ -247,13 +266,14 @@ export function App({ d }: { d: Deployment }) {
             draft={draft} setDraft={setDraft} amountText={amountText} setAmountText={setAmountText} line={line} busy={busy}
             wallet={walletState} chainName={d.network.name}
             onJoin={(a) => wish(a)} onSendNow={() => wish(-1n)} onConnect={() => setConnectOpen(true)}
-            head={head(<Progress snap={snap} />)} />
+            phone={phone} shownVersion={shown === null ? null : BigInt(shown + 1)} jump={jump} onPickVersion={pickVersion}
+            head={<>{head(<Progress snap={snap} short={phone} />)}<p className="anyone">{ANYONE}</p></>} />
         )}
         {view === "about" && <About price={priceText} contractUrl={contractUrl} sound={sound} setSound={(on) => { writeSoundPref(on); setSoundState(on); }} head={head(<h2 className="h grow">?</h2>)} />}
         {view === "wallet" && address && (
           <WalletView title={walletName} snap={snap} account={address} txs={txs} uris={uris} explorer={explorer} contract={d.changeme.address} busy={busy}
             onRefund={(w: Wish) => action({ functionName: "refund", args: [w.tokenId] })}
-            onShowVersion={(v) => setShown(Number(v) - 1)}
+            onShowVersion={(v) => setShown(Number(v) - 1 >= versions.length - 1 ? null : Number(v) - 1)}
             onDisconnect={() => { disconnect(); setView("chat"); }}
             head={(extra) => head(<><p className="h grow addr">{walletName}</p>{extra}</>)} />
         )}

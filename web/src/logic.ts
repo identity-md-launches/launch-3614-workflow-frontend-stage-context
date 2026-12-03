@@ -173,16 +173,18 @@ export function when(ts: bigint, now: bigint): string {
 }
 
 /** The one line at the top of the chat: "batch 1 · 0.1 of 0.5 imd · 4 wishes to go". */
-export function progressLine(s: Snapshot | null): { text: string; pct: number } {
+/** `short` is the phone form, one line at 320 wide: "batch 1 · 0.1 / 0.5 imd · 4 to go". */
+export function progressLine(s: Snapshot | null): { text: string; short: string; pct: number } {
   const open = s?.rounds.find((r) => r.id === s.openRound);
-  if (!s || !open) return { text: "reading the contract…", pct: 0 };
+  if (!s || !open) return { text: "reading the contract…", short: "reading the contract…", pct: 0 };
   const avail = open.available;
-  if (!s.price) return { text: `batch ${open.id} · ${fmt(avail)} imd · price unavailable`, pct: 0 };
+  if (!s.price) return { text: `batch ${open.id} · ${fmt(avail)} imd · price unavailable`, short: `batch ${open.id} · ${fmt(avail)} imd · no price`, pct: 0 };
   const gap = s.price > avail ? s.price - avail : 0n;
   const pct = Math.min(100, Number((avail * 1000n) / s.price) / 10);
   const n = wishesToGo(gap);
   const tail = gap === 0n ? "full, goes out next" : `${n} ${n === 1n ? "wish" : "wishes"} to go`;
-  return { text: `batch ${open.id} · ${fmt(avail)} of ${fmt(s.price)} imd · ${tail}`, pct };
+  const shortTail = gap === 0n ? "full" : `${n} to go`;
+  return { text: `batch ${open.id} · ${fmt(avail)} of ${fmt(s.price)} imd · ${tail}`, short: `batch ${open.id} · ${fmt(avail)} / ${fmt(s.price)} imd · ${shortTail}`, pct };
 }
 
 export type Divider = { text: string; jobId?: string; tone: "ok" | "wait" | "bad" };

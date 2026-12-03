@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { parseUnits, type Hash } from "viem";
 import { checkWish, fmt, progressLine, roundDivider, shortAddr, MAX_WISH, MIN_ENTRY, RoundState, type Snapshot, type Wish } from "./logic";
 import { EXPLORER_JOBS } from "./config";
@@ -37,16 +37,27 @@ export type ChatProps = {
   onSendNow: () => void;
   onConnect: () => void;
   head: React.ReactNode;
+  /** Phone layout: short labels ("send · 0.5 imd"), a one-line wish box. */
+  phone?: boolean;
+  /** The version shown on the left; null is the latest. Its line in the chat is marked. */
+  shownVersion?: bigint | null;
+  /** Where the chat should scroll: the open batch at the bottom, or a version's line. `n` changes on every request. */
+  jump?: { to: "bottom" | bigint; n: number };
+  onPickVersion?: (v: bigint) => void;
 };
 
-export function Progress({ snap }: { snap: Snapshot | null }) {
+/** The one fixed quiet line under the progress line. */
+export const ANYONE = "anyone can change this site. add your wish below.";
+const WISH_LINES = 3;
+
+export function Progress({ snap, short }: { snap: Snapshot | null; short?: boolean }) {
   const p = progressLine(snap);
   return (
     <div className="progress">
       <div className="meter" role="progressbar" aria-label="batch funding" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.pct)}>
         <div className="meter-fill" style={{ width: `${p.pct}%` }} />
       </div>
-      <p className="small num line1">{p.text}</p>
+      <p className="small num line1">{short ? p.short : p.text}</p>
     </div>
   );
 }
@@ -62,8 +73,9 @@ function Msg({ who, mine, text, meta, sending }: { who: string; mine?: boolean; 
 }
 
 export function Chat(p: ChatProps) {
-  const ids = { wish: useId(), help: useId(), amount: useId(), fine: useId() };
+  const ids = { wish: useId(), help: useId(), amount: useId(), fine: useId(), count: useId() };
   const log = useRef<HTMLOListElement>(null);
+  const spacer = useRef<HTMLLIElement>(null);
   const stick = useRef(true);
   const s = p.snap;
   const price = s?.price ?? null;
@@ -72,20 +84,78 @@ export function Chat(p: ChatProps) {
   const amountOk = amount !== null && amount >= MIN_ENTRY;
   const ready = !!s && !!price && !p.busy && p.wallet !== "wrong-chain";
   const me = p.account?.toLowerCase();
-  const rounds = s ? [...s.rounds].sort((a, b) => (a.id < b.id ? -1 : 1)) : [];
+  // One continuous history: every batch oldest first, the open batch always last, at the bottom.
+  const isOpenRound = (r: { id: bigint; state: RoundState }) => !!s && r.state === RoundState.Open && r.id === s.openRound;
+  const rounds = s ? [...s.rounds].sort((a, b) => (isOpenRound(a) !== isOpenRound(b) ? (isOpenRound(a) ? 1 : -1) : a.id < b.id ? -1 : 1)) : [];
   const known = new Set(rounds.flatMap((r) => r.wishes.map((w) => w.tokenId.toString())));
   const pending = p.pending.filter((x) => x.tokenId === undefined || !known.has(x.tokenId.toString()));
   const count = known.size + pending.length + (s ? 1 : 0);
 
-  // Scrolled to the bottom on load; afterwards it follows new bubbles only when the reader is already at the bottom.
-  useLayoutEffect(() => { const el = log.current; if (el && stick.current) el.scrollTop = el.scrollHeight; }, [count, pending.map((x) => x.hash ?? "").join()]);
+  // The open batch sits at the bottom. On load, on every sheet open and on "wishes" the chat lands there with the newest
+  // wish fully visible; a spacer under it keeps the top edge from cutting a bubble in half. Afterwards it follows new
+  // bubbles only while the reader is already at the bottom.
+  const toBottom = useCallback(() => {
+    const el = log.current, sp = spacer.current;
+    if (!el || !sp) return;
+    sp.style.display = "none";
+    el.scrollTop = el.scrollHeight;
+    if (el.scrollHeight <= el.clientHeight) return;
+    const top = el.getBoundingClientRect().top;
+    for (const c of Array.from(el.children)) {
+      if (c === sp) break;
+      const r = c.getBoundingClientRect();
+      if (r.bottom <= top + 1) continue;
+      if (r.top < top - 1) {
+        const gap = parseFloat(getComputedStyle(el).rowGap) || 0;
+        sp.style.height = `${Math.max(0, Math.ceil(r.bottom - top) - gap)}px`;
+        sp.style.display = "block";
+        el.scrollTop = el.scrollHeight;
+      }
+      break;
+    }
+    stick.current = true;
+  }, []);
+  const toVersion = useCallback((v: bigint) => {
+    const el = log.current;
+    const li = el?.querySelector<HTMLElement>(`[data-version="${v}"]`);
+    if (!el || !li) return;
+    // The line sits near the bottom of the view with its batch's wishes above it.
+    el.scrollTop = Math.max(0, el.scrollTop + li.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom + 12);
+    stick.current = false;
+  }, []);
+  useLayoutEffect(() => { if (stick.current) toBottom(); }, [count, pending.map((x) => x.hash ?? "").join(), toBottom]);
+  useLayoutEffect(() => {
+    if (!p.jump) return;
+    if (p.jump.to === "bottom") toBottom(); else toVersion(p.jump.to);
+  }, [p.jump?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = log.current;
     if (!el) return;
     const on = () => { stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48; };
     el.addEventListener("scroll", on, { passive: true });
-    return () => el.removeEventListener("scroll", on);
+    // The log shrinks when the wish box grows or the phone keyboard opens; stay at the bottom if already there.
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => { if (stick.current) el.scrollTop = el.scrollHeight; }) : null;
+    ro?.observe(el);
+    return () => { el.removeEventListener("scroll", on); ro?.disconnect(); };
   }, []);
+
+  // The wish box is one line on a phone (two on a desktop) and grows to three lines while typing.
+  const box = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const t = box.current;
+    if (!t) return;
+    // Empty: the rows attribute sets the height and the placeholder does not stretch it.
+    if (!p.draft) { t.style.height = ""; t.style.overflowY = "hidden"; return; }
+    t.style.height = "auto";
+    const cs = getComputedStyle(t);
+    const line = parseFloat(cs.lineHeight) || 22;
+    const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    const border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    const max = line * WISH_LINES + pad + border;
+    const want = t.scrollHeight + border;
+    t.style.height = `${Math.min(max, want)}px`;
+    t.style.overflowY = want > max + 1 ? "auto" : "hidden";
+  }, [p.draft, p.phone]);
 
   const who = (a: string) => p.names[a.toLowerCase()] ?? shortAddr(a);
   const meta = (w: Wish) => {
@@ -107,13 +177,20 @@ export function Chat(p: ChatProps) {
         {INTRO.map((t, i) => <Msg key={`intro${i}`} who="changeme" text={t.replace("{price}", price ? fmt(price) : "…")} meta={null} />)}
         {rounds.map((r) => {
           const div = roundDivider(r, s!);
+          const built = r.state === RoundState.Built && r.version > 0n;
+          const latest = built && r.version === BigInt(s!.versions.length);
+          const on = built && (p.shownVersion === r.version || (p.shownVersion == null && latest));
+          const isOpen = isOpenRound(r);
+          // "version N built" is a button: it shows that version on the left.
+          const label = built && p.onPickVersion
+            ? <><button type="button" className="linkish" aria-pressed={on} onClick={() => p.onPickVersion!(r.version)}>{`version ${r.version} built`}</button>{div.text.slice(`version ${r.version} built`.length)}</>
+            : div.text;
           const line = (
-            <li key={`d${r.id}`} className={`divider ${div.tone}`}>
-              <span>{div.text}{div.jobId && <> · <a href={`${EXPLORER_JOBS}${div.jobId}`} target="_blank" rel="noreferrer">see the job</a></>}</span>
+            <li key={`d${r.id}`} className={`divider ${div.tone}${on ? " sel" : ""}`} data-version={built ? r.version.toString() : undefined} data-open={isOpen || undefined}>
+              <span>{label}{div.jobId && <> · <a href={`${EXPLORER_JOBS}${div.jobId}`} target="_blank" rel="noreferrer">see the job</a></>}</span>
             </li>
           );
           const msgs = r.wishes.map((w) => <Msg key={w.tokenId.toString()} who={who(w.contributor)} mine={!!me && w.contributor.toLowerCase() === me} text={w.wish} meta={meta(w)} />);
-          const isOpen = r.state === RoundState.Open && r.id === s!.openRound;
           if (!r.wishes.length && !isOpen) return null;
           return isOpen ? [line, ...msgs] : [...msgs, line];
         })}
@@ -121,26 +198,26 @@ export function Chat(p: ChatProps) {
           <Msg key={x.key} who={p.names[me ?? ""] ?? (me ? shortAddr(me) : "you")} mine sending={x.tokenId === undefined} text={x.text}
             meta={x.tokenId === undefined ? "sending…" : x.hash ? <a href={`${p.explorer}/tx/${x.hash}`} target="_blank" rel="noreferrer">{`change #${x.tokenId} · ${fmt(x.amount)} imd`}</a> : `change #${x.tokenId} · ${fmt(x.amount)} imd`} />
         ))}
+        <li ref={spacer} className="spacer" aria-hidden="true" style={{ display: "none" }} />
       </ol>
       <form className="composer" onSubmit={(e) => { e.preventDefault(); if (ready && check.ok && amountOk && amount) act(() => p.onJoin(amount))(); }}>
         <label htmlFor={ids.wish} className="sr-only">your wish</label>
-        <textarea id={ids.wish} value={p.draft} rows={2} maxLength={MAX_WISH + 20} spellCheck={false} autoCapitalize="none" autoComplete="off"
-          placeholder="your wish, e.g. make the background a sunset" aria-describedby={`${ids.help} ${ids.fine}`} aria-invalid={!!check.message}
-          onChange={(e) => p.setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
-        <div className="row-between small">
-          <label htmlFor={ids.amount} className="amount">join with
-            <input id={ids.amount} className="num" inputMode="decimal" value={p.amountText} aria-invalid={!amountOk} autoComplete="off"
-              onChange={(e) => p.setAmountText(e.target.value.replace(",", "."))} /> imd
-          </label>
-          <span className="num muted" aria-label={`${p.draft.length} of ${MAX_WISH} characters`}>{p.draft.length}/{MAX_WISH}</span>
+        <div className="wishbox">
+          <textarea id={ids.wish} ref={box} value={p.draft} rows={p.phone ? 1 : 2} maxLength={MAX_WISH + 20} spellCheck={false} autoCapitalize="none" autoComplete="off"
+            placeholder="your wish for this site, e.g. make the background a sunset" aria-describedby={`${ids.count} ${ids.help} ${ids.fine}`} aria-invalid={!!check.message}
+            onChange={(e) => p.setDraft(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
+          <span id={ids.count} className="count num" aria-label={`${p.draft.length} of ${MAX_WISH} characters`}>{p.draft.length}/{MAX_WISH}</span>
         </div>
         <div className="actions">
-          <button type="submit" className="btn" disabled={!ready || !check.ok || !amountOk}>join · {amountOk ? fmt(amount!) : "0.1"} imd</button>
-          <button type="button" className="btn btn-accent" disabled={!ready || !check.ok} onClick={act(p.onSendNow)}>send now · {price ? fmt(price) : "…"} imd</button>
+          <label htmlFor={ids.amount} className="sr-only">amount to join with, in imd</label>
+          <input id={ids.amount} className="amount num" inputMode="decimal" value={p.amountText} aria-invalid={!amountOk} autoComplete="off"
+            onChange={(e) => p.setAmountText(e.target.value.replace(",", "."))} />
+          <button type="submit" className="btn" aria-label={`join · ${amountOk ? fmt(amount!) : "0.1"} imd`} disabled={!ready || !check.ok || !amountOk}>join</button>
+          <button type="button" className="btn btn-accent" aria-label={`send now · ${price ? fmt(price) : "…"} imd`} disabled={!ready || !check.ok} onClick={act(p.onSendNow)}>{p.phone ? "send" : "send now"} · {price ? fmt(price) : "…"} imd</button>
         </div>
         <p id={ids.help} className={`small status-line ${lineErr ? "err" : "muted"}`} role="status">{msgLine}</p>
-        <p id={ids.fine} className="small muted">you approve the exact amount first. a batch can fail if one wish in it is refused; your share is then spent.</p>
+        <p id={ids.fine} className="fine muted">exact approval. a batch fails if one wish is refused.</p>
       </form>
     </section>
   );

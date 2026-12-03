@@ -28,7 +28,9 @@ npm run preview        # serves ../dist at http://localhost:4173
 
 ## Address
 
-The share tags (`og:url`, `og:image`, `twitter:image`, canonical) use the project's current hosted name, `https://changeme-a-site-that-rebuilds-it.identitymd.eth.limo/`, as absolute https addresses. This job cannot serve the site at `changeme.imd.site`: hosting is done by the publisher after the job, and nothing here can point that name at the export. So the address is unchanged; once `changeme.imd.site` serves this export, change the four URLs in `web/index.html` and rebuild.
+The link preview uses `https://changeme.imd.site/`: `og:image` (`…/og.png`), `og:url` and the canonical link. `twitter:image` and every address the code uses are unchanged.
+
+**This export was patched, not rebuilt.** During the 2026-12-03 polish pass the npm registry (and every other outside host) was unreachable from the build machine ("Proxy CONNECT aborted"), so `npm ci`, `npm test`, `npm run typecheck` and `npm run build` could not run. The changed `App.tsx` and `Chat.tsx` were compiled with Babel (TypeScript and React JSX presets, the copy bundled with Playwright). The result replaced the old App function in `dist/assets/index-BvW0zIMY.js`, with each import bound to the bundle's own minified binding. `dist/assets/index-CNHxaSo9.css` is `src/styles.css` with comments removed, the three share addresses were changed in `dist/index.html`, and the SHA-256s in `dist/imd-deployment.json` were recomputed. Asset names keep their old hashes. Once the registry is reachable, run `npm ci && npm test && npm run build` first. That regenerates the export from the source and runs the new `test/polish.test.tsx`.
 
 ## Checks on the published build
 

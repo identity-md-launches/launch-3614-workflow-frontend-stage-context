@@ -8,10 +8,11 @@ The implemented design of the site in `web/` (export in `dist/`), taken from `we
 | --- | --- | --- |
 | `--ink` | `#000` | text, every line and border |
 | `--paper` | `#fff` | page, panel, other people's bubbles, buttons at rest |
-| `--accent` | `#bfe3ff` | your own bubbles, the open view's bar button, the "send now" and "wish" buttons, progress fill, empty-site canvas |
+| `--accent` | `#bfe3ff` | your own bubbles, the open view's bar button, the "send now" and "add a wish" buttons, progress fill, empty-site canvas |
 | `--accent-hover` | `#e6f4ff` | hover on plain buttons and rows |
 | `--accent-press` | `#a6d8ff` | hover on accent buttons |
 | `--muted` | `#444` | sender names, "change #N" lines, dividers, fine print |
+| `--quiet` | `#666` (5.7:1 on white) | version text in the bar, "no version yet", the "anyone can…" line, the 0/140 counter, the wish box placeholder |
 | `--error` | `#a4001d` | refused characters, failure lines, failed/skipped batch dividers |
 | disabled | `#555` on `#f2f2f2`, border `#767676` | disabled buttons |
 
@@ -19,28 +20,29 @@ No gradients, shadows or transparency except the connect sheet's backdrop `rgb(0
 
 ## Typography
 
-One family: `--font` = `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace`. Weights 400 and 700 (brand, headings, accent buttons). Line height 1.45.
+Six sizes in all (11, 12, 15, 16, 20 and the display clamp), within the review's limit of six. One family: `--font` = `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace`. Weights 400 and 700 (brand, headings, accent buttons). Line height 1.45.
 
 | Token | Size | Use |
 | --- | --- | --- |
-| `--t-small` | 13px | sender names, "change #N · 0.1 imd", dividers, progress line, fine print |
+| `--t-fine` | 11px | the "anyone can change this site…" line, the 0/140 counter, the one-line fine print |
+| `--t-small` | 12px | version text in the bar, sender names, "change #N · 0.1 imd", dividers, progress line, status line |
 | `--t-body` | 15px | everything else, headings (`.h`, bold) |
 | `--t-input` | 16px | wish box and amount (16px keeps phones from zooming) |
-| `--t-icon` | 20px | ‹ › and × |
+| `--t-icon` | 20px | × (the ‹ › arrows use 15px inside their 24px squares) |
 | `--t-display` | `clamp(32px, 9vw, 72px)` | "this site is ____" on the empty canvas only |
 
 Numbers use `font-variant-numeric: tabular-nums` (`.num`).
 
 ## Spacing and lines
 
-`--gap` 12px (panel padding), 8px between controls, 10px between chat messages. `--line` is `2px solid #000` for every surface edge and control; `--thin` (1px) only for chat dividers. Square corners everywhere. `--tap` 44px minimum control height; version arrows are 32px (spaced, above the 24px minimum). `--bar` 48px, `--mini` 64px (phone bottom bar), `--panel-w` 400px.
+`--gap` 12px (panel padding), 8px between controls, 10px between chat messages. `--line` is `2px solid #000` for every surface edge and control; `--thin` (1px) only for chat dividers and the 24px version arrows. Square corners everywhere. `--tap` 44px minimum control height; version arrows are 32px (spaced, above the 24px minimum). `--bar` 48px, `--mini` 64px (phone bottom bar), `--panel-w` 400px.
 
 ## Components
 
-- **Bar** (`App.tsx`, `.bar`): `changeme` (never shrinks: `flex: none; white-space: nowrap`), then ‹ "version N of N" › (or "no version yet"), then at the right `?`, `wishes` and `connect` / the wallet / `switch to ethereum`. On a phone, an ENS name longer than 14 characters shows as `0x1234…abcd` in the bar so the version arrows and the wallet button keep their room; the wallet view shows the full name. Each of the three opens its own view; the one whose view is open is `--accent` (`.btn.on`, `aria-pressed`). Clicking the open one closes the panel.
+- **Bar** (`App.tsx`, `.bar`): `changeme` (15px bold black, the strongest thing in the bar; never shrinks), then, 20px after the name (`--name-gap`; `margin-left: calc(var(--name-gap) - var(--bar-gap))`), the version group: ‹ and › are 24×24px squares (`--arrow`) with a 1px black line (`--thin`) and a taller invisible hit area (`::after`, 10px above and below), the text "version N of N" between them at 12px in `--quiet`. Before version 1 there are no arrows: desktop shows only the grey text "no version yet", a phone shows nothing there; "0/0" is never rendered. At the right: `?`, `wishes` and `connect` / the wallet / `switch to ethereum`. `wishes` opens the chat, or returns it to the open batch at the bottom and the site to the latest version; when it is already there it closes the panel.
 - **Side panel** (`.panel`, `.view`, `.view-head`): one view at a time, each with the same 44px `×` at its top right (`aria-label="close the panel"`); Escape also closes it. Open on load on the chat (desktop). The site frame (`.stage`) fills everything beside it; with the panel closed it fills the full width.
-- **Chat** (`Chat.tsx`): head = progress meter (10px, 2px border, accent fill) and one line "batch 1 · 0.1 of 0.5 imd · 4 wishes to go". Log (`ol.log`, `aria-live="polite"`), oldest first, scrolled to the bottom on load and follows new bubbles while the reader is at the bottom. Three "changeme" bubbles open it. A message is the sender (ENS name or `0x1234…abcd`), a 2px bordered bubble (white, or accent and right-aligned for the connected wallet), and "change #N · 0.1 imd" linking to the transaction. A bubble being sent has a dashed border and "sending…". Dividers (`.divider`, 1px rules either side): "version N built · N wishes · see the job", "batch N · waiting", "batch N · sent · building", "batch N failed · …", "batch N was skipped · …". The log ends with the newest bubble: the chat offers no keeper calls (send a waiting batch, pay a gap, skip, retry, prove), so the only signatures the page asks for are the approval and the wish (and, in the wallet view, refund). Before the live price is read, the intro and the send-now button show "…" in its place. Wish text keeps the lowercase it was sent in: the contract accepts only a-z, digits and punctuation.
-- **Composer** (`.composer`, always visible): wish box, "join with [0.1] imd" amount and n/140 counter, two equal buttons "join · 0.1 imd" and "send now · 0.5 imd" (live price; labels may wrap on narrow phones), one status line (`role="status"`: the current step, or why it failed), then the fine print.
+- **Chat** (`Chat.tsx`): head = progress meter (10px, 2px border, accent fill) and one line that never wraps (`white-space: nowrap`): "batch 1 · 0.1 of 0.5 imd · 4 wishes to go" on a desktop, "batch 1 · 0.1 / 0.5 imd · 4 to go" on a phone, both 12px; under it the fixed quiet line "anyone can change this site. add your wish below." (11px, `--quiet`, outside the scrolling log). Log (`ol.log`, `aria-live="polite"`): one continuous history of every batch, oldest first, each built batch closed by its "version N built · n wishes" line (a button: it shows that version on the left; the shown version's line is bold), the open batch always last. Bubbles are as wide as their text, up to 86% of the panel. On load, on every sheet open and on `wishes` the log lands at the bottom with the newest wish fully visible; a spacer under the last bubble (at most one bubble tall) keeps the top edge from cutting a bubble in half. Stepping with ‹ › scrolls the log so that version's line sits at the bottom of the view with its wishes above it.
+- **Composer** (`.composer`, always visible): the wish box (placeholder "your wish for this site, e.g. make the background a sunset"; one line on a phone, two on a desktop, growing to at most three lines while typing, then scrolling) with the 0/140 counter in its bottom right corner (11px, `--quiet`); one row `[0.1] [join] [send now · 0.5 imd]`: a 64px amount box (56px under 380px), "join" (accessible name "join · 0.1 imd"), and the accent button taking the rest ("send · 0.5 imd" on a phone); no button text wraps (`white-space: nowrap`). Then a status line only when there is something to say, and the fine print "exact approval. a batch fails if one wish is refused." on one line at 11px.
 - **"?" view** (`About.tsx`): the brief's text with the live price, links (contract, imd.fun, how this was built; new tab) and the `sound: on / off` switch (`role="switch"`).
 - **Wallet view** (`WalletView.tsx`): titled with the wallet (the full ENS name, wrapping with `overflow-wrap: anywhere`, never ellipsized), `disconnect` beside ×; "your wishes" newest first: 64px change nft (the tokenURI image if it has one, else its `background_color` tile with #N), "change #N", amount, wish, state in words (the version one is a button that shows that version), transaction and opensea links, and `refund` only when the contract allows it now.
 - **Connect sheet** (`ConnectSheet.tsx`): modal list of EIP-6963 wallets, "open in …" on phones, Coinbase Smart Wallet.
@@ -53,6 +55,6 @@ Buttons: rest white, hover `#e6f4ff`, pressed/open `#bfe3ff`, focus 2px black ou
 ## Responsive behavior
 
 - **≥ 640px:** 400px panel on the right, full height under the bar; the frame fills the rest.
-- **< 640px (phones, checked at 390 and 320):** the site fills the screen between the bar and a 64px bottom bar holding the progress line and a `wish` button. `wish` opens the chat as a bottom sheet of at most 80% of the height with its ×. The `wishes` bar button is not shown (the bottom bar replaces it); `?` and the wallet open their views in the same sheet. The version label becomes "N/N"; the wrong-network button reads "switch network".
-- **< 380px:** the version label is visually hidden (still read by screen readers); the arrows stay.
+- **< 640px (phones, checked at 390 and 320):** the site fills the screen between the bar and an 80px bottom bar (plus the bottom safe area): meter and an "add a wish" button on one row, the short progress line under them. "add a wish" opens the chat as a sheet that covers everything under the bar (`top: var(--bar)`, `height: calc(100dvh - var(--bar))`, `100vh` fallback); × closes it. The chat log takes the space left and at least half the screen (`min-height: 50dvh`); the composer pads the bottom safe area (`env(safe-area-inset-bottom)`). The version text shows as "2/3" (the full "version 2 of 3" is read by screen readers). Before version 1 the canvas reads "nobody has changed it yet. anyone can: add a wish." with "add a wish" opening the chat.
+- **< 380px:** the version text is visually hidden (still read by screen readers); the arrows stay. The composer gutter is 6px and the two 11px lines are tracked tighter so each stays on one line at 320: the "anyone can…" line at -0.05em, the fine print at -0.075em. This is tighter than the review's -0.04em bar for small text and is a deliberate trade-off for the brief's "one line at 11 pixels".
 - Nothing scrolls sideways at 320, 390, 1280 or 1440 (measured).

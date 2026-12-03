@@ -6,7 +6,28 @@ A website owned by one immutable Ethereum mainnet contract. Anyone contributes a
 
 The site is in `web/` (source, `package.json`, `package-lock.json`) and its static export in `dist/`. Install, preview and rebuild: see [web/README.md](web/README.md) (`cd web && npm ci && npm run build && npm run preview`). Design: [DESIGN.md](DESIGN.md). Checks and their results: [docs/VALIDATION.md](docs/VALIDATION.md).
 
-This job could not serve the site at `changeme.imd.site`: hosting is the publisher's step, after the job, and nothing in this repository can point that name at the export. The address is unchanged; the share tags use the current hosted name `https://changeme-a-site-that-rebuilds-it.identitymd.eth.limo/` as absolute https addresses.
+Link preview: the three share addresses in `web/index.html` (and the committed `dist/index.html`) are now `https://changeme.imd.site/`: `og:image` = `https://changeme.imd.site/og.png`, `og:url` = `https://changeme.imd.site/`, `<link rel="canonical">` = `https://changeme.imd.site/`. Nothing else changed: hosting, naming, `twitter:image` and every address the code uses are as before.
+
+### Polish pass (2026-12-03): what changed and what was measured
+
+Changed only: the version arrows in the bar, the empty-version state, the three share addresses, the join row, bubble width, the scroll position, one continuous history linked to the arrows, the "anyone can" wording and the phone sheet. Contract `0x23356e4960e00314949049ecf4651bd284294639`, the `contributeTo` call, exact approvals, the frame (`sandbox="allow-scripts"`, never `allow-same-origin`), the "?" view and the wallet view are unchanged. No transaction was sent and no paid order placed.
+
+Measured in headless Chromium on the committed export (`dist/`) at 1280×800, 390×844 and 320×568. The published state has no version yet, so the bar and the history were also measured on a scratch copy of the same export whose chain reads return stand-in data (two built versions, an open batch with two wishes):
+
+| What | 1280 | 390 | 320 |
+| --- | --- | --- | --- |
+| arrow buttons | 24×24px, `1px solid rgb(0,0,0)` | 24×24px, 1px black | 24×24px, 1px black |
+| gap from "changeme" to the first arrow | 20px | 20px | 20px |
+| version text | 12px, `rgb(102,102,102)` | 12px grey ("2/2") | hidden (screen readers only) |
+| before version 1 | "no version yet", 12px grey, no arrows | nothing, no arrows | nothing, no arrows |
+| open sheet: top edge / bar bottom | panel 48 / 48 | 48 / 48 (covers all under the bar) | 48 / 48 |
+| open sheet: chat height | 476px of 800 (502 with data) | 544px of 844 = 0.64 (569 = 0.67 with data) | 284px of 568 = 0.50 (293 = 0.52 with data) |
+| chat on open | at the bottom, newest bubble fully visible, no bubble cut at the top | same | same |
+| wish box | 66px (2 lines), 90px max typing | 43px (1 line), 90px max (3 lines) | 43px, 90px max |
+| text wrapping or cut | none: progress line, quiet line, "join", "send now · 0.5 imd", fine print all one line, no overflow | none ("send · 0.5 imd") | none (fine print 308px box, fits) |
+| sideways scroll / page errors | none / 0 | none / 0 | none / 0 |
+
+The × closes the sheet (measured at 390 and 320). At 1280, "‹" moved the chat to the "version 1 built" line (visible, bold) and the bar read "version 1 of 2"; clicking "version 2 built" showed version 2; `wishes` returned the chat to the bottom and the site to the latest version. One limit: on a phone the one-line wish box shows the start of its placeholder ("your wish for this site, e.g. …"); the full placeholder shows on a desktop (two lines) and as soon as the box is focused the placeholder gives way to typing. Details and the review: [docs/VALIDATION.md](docs/VALIDATION.md).
 
 There is no owner, admin, proxy, pause, fee, royalty, ERC-20 issued by changeme, liquidity pool or additional deployment. `openPool` is an accounting total for contribution credit, not a financial pool. `src/protocol`, `src/orders` and `src/receipt` compile into `src/Changeme.sol`.
 

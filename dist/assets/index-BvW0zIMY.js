@@ -43,4 +43,903 @@ Double check you have provided the correct parameters.`})}},to=class e extends q
 
 `)+2,n.index).replace(/\n\n?$/,``);if(/[\r\n\u2028\u2029]/.test(t))return{}}let{scheme:r,statement:i,...a}=t?.groups??{},{chainId:o,expirationTime:s,issuedAt:c,notBefore:l,requestId:u,resources:d,...f}=n?.groups??{},p=d?.split(`
 - `).slice(1);return{...a,...f,...o?{chainId:Number(o)}:{},...s?{expirationTime:y1(s)}:{},...c?{issuedAt:y1(c)}:{},...l?{notBefore:y1(l)}:{},...u?{requestId:u}:{},...p?{resources:p}:{},...r?{scheme:r}:{},...i?{statement:i}:{}}}var x1=/^(?:(?<scheme>[a-zA-Z][a-zA-Z0-9+\-.]*):\/\/)?(?<domain>[a-zA-Z0-9+-.]*(?::[0-9]{1,5})?) (?:wants you to sign in with your Ethereum account:\n)(?<address>0x[a-fA-F0-9]{40})\n\n(?:(?<statement>.*)\n\n)?/,S1=/^(?:URI: (?<uri>.+))\n(?:Version: (?<version>.+))\n(?:Chain ID: (?<chainId>\d+))\n(?:Nonce: (?<nonce>[a-zA-Z0-9]+))\n(?:Issued At: (?<issuedAt>.+))(?:\nExpiration Time: (?<expirationTime>.+))?(?:\nNot Before: (?<notBefore>.+))?(?:\nRequest ID: (?<requestId>.*))?(?:\nResources:(?<resources>(?:\n- .+)*))?/m;function C1(e){let{address:t,domain:n,message:r,nonce:i,scheme:a,time:o=new Date}=e;if(n&&r.domain!==n||i&&r.nonce!==i||a&&(r.scheme??`https`)!==a||r.nonce!==void 0&&!w1.test(r.nonce)||r.version!==void 0&&r.version!==`1`||Number.isNaN(o.getTime())||r.expirationTime&&(Number.isNaN(r.expirationTime.getTime())||o>=r.expirationTime)||r.notBefore&&(Number.isNaN(r.notBefore.getTime())||o<r.notBefore))return!1;try{if(!r.address||!un(r.address,{strict:!1})||t&&!dc(r.address,t))return!1}catch{return!1}return!0}var w1=/^[a-zA-Z0-9]{8,}$/;async function T1(e,t){let{address:n,domain:r,message:i,nonce:a,scheme:o,signature:s,time:c=new Date,...l}=t,u=b1(i);if(!u.address||!C1({address:n,domain:r,message:u,nonce:a,scheme:o,time:c}))return!1;let d=xf(i);return bg(e,{address:u.address,hash:d,signature:s,...l})}function E1(e){return{call:t=>qc(e,t),createAccessList:t=>Hl(e,t),createBlockFilter:()=>Wl(e),createContractEventFilter:t=>Yl(e,t),createEventFilter:t=>Zl(e,t),createPendingTransactionFilter:()=>Ql(e),estimateContractGas:t=>rd(e,t),estimateGas:t=>nd(e,t),getBalance:t=>id(e,t),getBlobBaseFee:()=>ad(e),getBlock:t=>Cu(e,t),getBlockNumber:t=>dd(e,t),getBlockReceipts:t=>hd(e,t),getBlockTransactionCount:t=>gd(e,t),getBytecode:t=>_d(e,t),getChainId:()=>W(e),getCode:t=>_d(e,t),getContractEvents:t=>Pd(e,t),getDelegation:t=>Fd(e,t),getEip712Domain:t=>Ld(e,t),getEnsAddress:t=>al(e,t),getEnsAvatar:t=>zl(e,t),getEnsName:t=>Bl(e,t),getEnsResolver:t=>Vl(e,t),getEnsText:t=>Rl(e,t),getFeeHistory:t=>Bd(e,t),estimateFeesPerGas:t=>Ou(e,t),getFilterChanges:t=>Vd(e,t),getFilterLogs:t=>Hd(e,t),getGasPrice:()=>wu(e),getLogs:t=>Nd(e,t),getProof:t=>mh(e,t),estimateMaxPriorityFeePerGas:t=>Tu(e,t),fillTransaction:t=>G(e,t),getRawTransaction:t=>hh(e,t),getStorageAt:t=>gh(e,t),getStorageValues:t=>_h(e,t),getTransaction:t=>vh(e,t),getTransactionConfirmations:t=>yh(e,t),getTransactionCount:t=>Au(e,t),getTransactionReceipt:t=>bh(e,t),iterateLogs:t=>Md(e,t),multicall:t=>xh(e,t),prepareTransactionRequest:t=>J(e,t),readContract:t=>il(e,t),sendRawTransaction:t=>Xg(e,t),sendRawTransactionSync:t=>m_(e,t),simulate:t=>Ch(e,t),simulateBlocks:t=>Ch(e,t),simulateCalls:t=>ag(e,t),simulateContract:t=>fg(e,t),verifyHash:t=>bg(e,t),verifyMessage:t=>Tg(e,t),verifySiweMessage:t=>T1(e,t),verifyTypedData:t=>Eg(e,t),uninstallFilter:t=>pg(e,t),waitForTransactionReceipt:t=>Bg(e,t),watchBlockHeaders:t=>Ug(e,t),watchBlocks:t=>Wg(e,t),watchBlockNumber:t=>Rg(e,t),watchContractEvent:t=>Gg(e,t),watchEvent:t=>Kg(e,t),watchPendingTransactions:t=>qg(e,t),token:D1(e)}}function D1(e){return{getAllowance:g1(e,y_),getBalance:g1(e,b_),getMetadata:g1(e,x_),getTotalSupply:g1(e,S_)}}function O1(e){return{addChain:t=>E_(e,t),deployContract:t=>D_(e,t),fillTransaction:t=>G(e,t),getAddresses:()=>O_(e),getCallsStatus:t=>M_(e,t),getCapabilities:t=>N_(e,t),getChainId:()=>W(e),getPermissions:()=>P_(e),prepareAuthorization:t=>F_(e,t),prepareTransactionRequest:t=>J(e,t),requestAddresses:()=>I_(e),requestPermissions:t=>L_(e,t),sendCalls:t=>j_(e,t),sendCallsSync:t=>W_(e,t),sendRawTransaction:t=>Xg(e,t),sendRawTransactionSync:t=>m_(e,t),sendTransaction:t=>Qg(e,t),sendTransactionSync:t=>g_(e,t),showCallsStatus:t=>G_(e,t),signAuthorization:t=>K_(e,t),signMessage:t=>q_(e,t),signTransaction:t=>J_(e,t),signTypedData:t=>Y_(e,t),switchChain:t=>X_(e,t),waitForCallsStatus:t=>H_(e,t),watchAsset:t=>Z_(e,t),writeContract:t=>$g(e,t),writeContractSync:t=>__(e,t),token:{approve:g1(e,f_),approveSync:g1(e,v_),transfer:g1(e,C_),transferSync:g1(e,T_)}}}function k1({key:e,methods:t,name:n,request:r,retryCount:i=3,retryDelay:a=150,timeout:o,type:s},c){let l=Pg();return{config:{key:e,methods:t,name:n,request:r,retryCount:i,retryDelay:a,timeout:o,type:s},request:Jd(r,{methods:t,retryCount:i,retryDelay:a,uid:l}),value:c}}function A1(e,t={}){let{key:n=`custom`,methods:r,name:i=`Custom Provider`,retryDelay:a}=t;return({retryCount:o})=>k1({key:n,methods:r,name:i,request:e.request.bind(e),retryCount:t.retryCount??o,retryDelay:a,type:`custom`})}function j1(e,t={}){let{key:n=`fallback`,name:r=`Fallback`,rank:i=!1,shouldThrow:a=M1,retryCount:o,retryDelay:s}=t;return(({chain:t,pollingInterval:c=4e3,timeout:l,...u})=>{let d=e,f=()=>{},p=k1({key:n,name:r,async request({method:e,params:n},r){let i,o=async(s=0)=>{let c=d[s]({...u,chain:t,retryCount:0,timeout:l});try{let t=await c.request({method:e,params:n},r);return f({method:e,params:n,response:t,transport:c,status:`success`}),t}catch(r){if(f({error:r,method:e,params:n,transport:c,status:`error`}),a(r)||e===`eth_sendRawTransactionSync`&&r instanceof k&&r.walk(e=>e?.code===4)||s===d.length-1||(i??=d.slice(s+1).some(n=>{let{include:r,exclude:i}=n({chain:t}).config.methods||{};return r?r.includes(e):!i||!i.includes(e)}),!i))throw r;return o(s+1)}};return o()},retryCount:o,retryDelay:s,type:`fallback`},{onResponse:e=>f=e,transports:d.map(e=>e({chain:t,retryCount:0}))});if(i){let e=typeof i==`object`?i:{};N1({chain:t,interval:e.interval??c,onTransports:e=>d=e,ping:e.ping,sampleCount:e.sampleCount,timeout:e.timeout,transports:d,weights:e.weights})}return p})}function M1(e){return!!(`code`in e&&typeof e.code==`number`&&(e.code===ro.code||e.code===so.code||e.code===xo.code||pc.nodeMessage.test(e.message)||e.code===5e3))}function N1({chain:e,interval:t=4e3,onTransports:n,ping:r,sampleCount:i=10,timeout:a=1e3,transports:o,weights:s={}}){let{stability:c=.7,latency:l=.3}=s,u=[],d=async()=>{let s=await Promise.all(o.map(async t=>{let n=t({chain:e,retryCount:0,timeout:a}),i=Date.now(),o,s;try{await(r?r({transport:n}):n.request({method:`net_listening`})),s=1}catch{s=0}finally{o=Date.now()}return{latency:o-i,success:s}}));u.push(s),u.length>i&&u.shift();let f=Math.max(...u.map(e=>Math.max(...e.map(({latency:e})=>e))));n(o.map((e,t)=>{let n=u.map(e=>e[t].latency),r=n.reduce((e,t)=>e+t,0)/n.length,i=f===0?1:1-r/f,a=u.map(e=>e[t].success),o=a.reduce((e,t)=>e+t,0)/a.length;return o===0?[0,t]:[l*i+c*o,t]}).sort((e,t)=>t[0]-e[0]).map(([,e])=>o[e])),await Kd(t),d()};d()}var P1=class extends k{constructor(){super(`No URL was provided to the Transport. Please provide a valid RPC URL to the Transport.`,{docsPath:`/docs/clients/intro`,name:`UrlRequiredError`})}},F1=0,I1=new WeakMap;function L1(e){if(!e)return`default`;let t=I1.get(e);if(t!==void 0)return t;let n=F1++;return I1.set(e,n),n}function R1(e,t={}){let{batch:n,fetchFn:r,fetchOptions:i,key:a=`http`,maxResponseBodySize:o,methods:s,name:c=`HTTP JSON-RPC`,onFetchRequest:l,onFetchResponse:u,retryDelay:d,raw:f}=t,p=Pg();return({chain:m,retryCount:h,timeout:g})=>{let{batchSize:_=1e3,wait:v=0}=typeof n==`object`?n:{},y=t.retryCount??h,b=g??t.timeout??1e4,x=e||m?.rpcUrls.default.http[0];if(!x)throw new P1;let S=Y(x,{fetchFn:r,fetchOptions:i,maxResponseBodySize:o,onRequest:l,onResponse:u,timeout:b});return k1({key:a,methods:s,name:c,async request({method:e,params:t},r){let i={method:e,params:t},a=r?.signal?{signal:r.signal}:void 0,{schedule:o}=Pc({id:`${p}.${x}.${L1(r?.signal)}`,wait:v,shouldSplitBatch:e=>e>_,fn:async e=>{let t=e.map(e=>({...e,id:pf.take()})),n=await S.request({body:t,fetchOptions:a}),r=new Map(t.map(({id:e})=>[String(e),void 0])),i=[];for(let e of n){let t=String(e.id);r.has(t)?r.set(t,e):i.push(e)}return t.map(({id:e})=>r.get(String(e))??i.shift()??{jsonrpc:`2.0`,id:e,error:{code:-32603,message:`Missing response for request.`}})}}),[{error:s,result:c}]=await(async e=>n?o(e):[await S.request({body:e,fetchOptions:a})])(i).catch(e=>{if(f&&e instanceof ka)return[{error:e.cause,result:void 0}];throw e});if(f)return{error:s,result:c};if(s)throw new ka({body:i,error:s,url:x});return c},retryCount:y,retryDelay:d,timeout:b,type:`http`},{fetchOptions:i,url:x})}}async function z1(e,t={}){let{assertChainId:n=!0}=t,r;if(t.connector){let{connector:n}=t;if(e.state.status===`reconnecting`&&!n.getAccounts&&!n.getChainId)throw new l1({connector:n});let[i,a]=await Promise.all([n.getAccounts().catch(e=>{if(t.account===null)return[];throw e}),n.getChainId()]);r={accounts:i,chainId:a,connector:n}}else r=e.state.connections.get(e.state.current);if(!r)throw new o1;let i=t.chainId??r.chainId,a=t.connector?r.chainId:await r.connector.getChainId();if(n&&a!==i)throw new c1({connectionChainId:i,connectorChainId:a});let o=r.connector;if(o.getClient)return o.getClient({chainId:i});let s=I(t.account??r.accounts[0]);if(s&&(s.address=pn(s.address)),t.account&&!r.accounts.some(e=>e.toLowerCase()===s.address.toLowerCase()))throw new s1({address:s.address,connector:o});let c=e.chains.find(e=>e.id===i),l=await r.connector.getProvider({chainId:i});return d1({account:s,chain:c,name:`Connector Client`,transport:e=>A1(l)({...e,retryCount:0})})}async function B1(e,t={}){let n;if(t.connector)n=t.connector;else{let{connections:t,current:r}=e.state;n=t.get(r)?.connector}let r=e.state.connections;n&&(await n.disconnect(),n.emitter.off(`change`,e._internal.events.change),n.emitter.off(`disconnect`,e._internal.events.disconnect),n.emitter.on(`connect`,e._internal.events.connect),r.delete(n.uid)),e.setState(e=>{if(r.size===0)return{...e,connections:new Map,current:null,status:`disconnected`};let t=r.values().next().value;return{...e,connections:new Map(r),current:t.connector.uid}});{let t=e.state.current;if(!t)return;let n=e.state.connections.get(t)?.connector;if(!n)return;await e.storage?.setItem(`recentConnectorId`,n.id)}}function V1(e,t){if(e===t)return!0;if(e&&t&&typeof e==`object`&&typeof t==`object`){if(e.constructor!==t.constructor)return!1;let n,r;if(Array.isArray(e)&&Array.isArray(t)){if(n=e.length,n!==t.length)return!1;for(r=n;r--!==0;)if(!V1(e[r],t[r]))return!1;return!0}if(typeof e.valueOf==`function`&&e.valueOf!==Object.prototype.valueOf)return e.valueOf()===t.valueOf();if(typeof e.toString==`function`&&e.toString!==Object.prototype.toString)return e.toString()===t.toString();let i=Object.keys(e);if(n=i.length,n!==Object.keys(t).length)return!1;for(r=n;r--!==0;)if(!Object.hasOwn(t,i[r]))return!1;for(r=n;r--!==0;){let n=i[r];if(n&&!V1(e[n],t[n]))return!1}return!0}return e!==e&&t!==t}function H1(e,t={}){try{return e.getClient(t)}catch{return}}function U1(e){let t=e.state.current,n=e.state.connections.get(t),r=n?.accounts,i=r?.[0],a=e.chains.find(e=>e.id===n?.chainId),o=e.state.status;switch(o){case`connected`:return{address:i,addresses:r,chain:a,chainId:n?.chainId,connector:n?.connector,isConnected:!0,isConnecting:!1,isDisconnected:!1,isReconnecting:!1,status:o};case`reconnecting`:return{address:i,addresses:r,chain:a,chainId:n?.chainId,connector:n?.connector,isConnected:!!i,isConnecting:!1,isDisconnected:!1,isReconnecting:!0,status:o};case`connecting`:return{address:i,addresses:r,chain:a,chainId:n?.chainId,connector:n?.connector,isConnected:!1,isConnecting:!0,isDisconnected:!1,isReconnecting:!1,status:o};case`disconnected`:return{address:void 0,addresses:void 0,chain:void 0,chainId:void 0,connector:void 0,isConnected:!1,isConnecting:!1,isDisconnected:!0,isReconnecting:!1,status:o}}}var W1=[];function G1(e){let t=[...e.state.connections.values()];return e.state.status===`reconnecting`||V1(W1,t)?W1:(W1=t,t)}var K1=[];function q1(e){let t=e.connectors;return K1.length===t.length&&K1.every((e,n)=>e===t[n])?K1:(K1=t,t)}function J1(e,t={}){return H1(e,t)?.extend(E1)}async function Y1(e,t={}){return(await z1(e,t)).extend(O1)}var X1=new WeakSet;async function Z1(e,t={}){if(X1.has(e))return[];X1.add(e);try{e.setState(e=>({...e,status:e.current?`reconnecting`:`connecting`}));let n=[];if(t.connectors?.length)for(let r of t.connectors){let t;t=typeof r==`function`?e._internal.connectors.setup(r):r,n.push(t)}else n.push(...e.connectors);let r;try{r=await e.storage?.getItem(`recentConnectorId`)}catch{}let i={};for(let[,t]of e.state.connections)i[t.connector.id]=1;r&&(i[r]=0);let a=Object.keys(i).length>0?[...n].sort((e,t)=>(i[e.id]??10)-(i[t.id]??10)):n,o=!1,s=[],c=[];for(let t of a){let n=await t.getProvider().catch(()=>void 0);if(!n||c.some(e=>e===n)||!await t.isAuthorized().catch(()=>!1))continue;let r=await t.connect({isReconnecting:!0}).catch(()=>null);r&&(t.emitter.off(`connect`,e._internal.events.connect),t.emitter.on(`change`,e._internal.events.change),t.emitter.on(`disconnect`,e._internal.events.disconnect),e.setState(e=>{let n=new Map(o?e.connections:new Map).set(t.uid,{accounts:r.accounts,chainId:r.chainId,connector:t});return{...e,current:o?e.current:t.uid,connections:n}}),s.push({accounts:r.accounts,chainId:r.chainId,connector:t}),c.push(n),o=!0)}return(e.state.status===`reconnecting`||e.state.status===`connecting`)&&(o?e.setState(e=>({...e,status:`connected`})):e.setState(e=>({...e,connections:new Map,current:null,status:`disconnected`}))),s}finally{X1.delete(e)}}var Q1=class extends r1{constructor(){super(`Provider not found.`),Object.defineProperty(this,"name",{enumerable:!0,configurable:!0,writable:!0,value:`ProviderNotFoundError`})}};function $1(e,t){let{onChange:n}=t;return e.subscribe(()=>U1(e),n,{equalityFn(e,t){let{connector:n,...r}=e,{connector:i,...a}=t;return V1(r,a)&&n?.id===i?.id&&n?.uid===i?.uid}})}function e0(e,t){let{onChange:n}=t;return e.subscribe(()=>G1(e),n,{equalityFn:V1})}function t0(e,t){let{onChange:n}=t;return e._internal.connectors.subscribe((e,t)=>{n(Object.values(e),t)})}function n0(e,t){let{onChange:n}=t;return e.subscribe(()=>J1(e),n,{equalityFn(e,t){return e?.uid===t?.uid}})}function r0(e){return e}i0.type=`injected`;function i0(e={}){let{shimDisconnect:t=!0,unstable_shimAsyncInject:n}=e;function r(){let t=e.target;if(typeof t==`function`){let e=t();if(e)return e}return typeof t==`object`?t:typeof t==`string`?{...a0[t]??{id:t,name:`${t[0].toUpperCase()}${t.slice(1)}`,provider:`is${t[0].toUpperCase()}${t.slice(1)}`}}:{id:`injected`,name:`Injected`,provider(e){return e?.ethereum}}}let i,a,o,s;return r0(c=>({get icon(){return r().icon},get id(){return r().id},get name(){return r().name},type:i0.type,async setup(){let t=await this.getProvider();t?.on&&e.target&&(o||(o=this.onConnect.bind(this),t.on(`connect`,o)),i||(i=this.onAccountsChanged.bind(this),t.on(`accountsChanged`,i)))},async connect({chainId:n,isReconnecting:r,withCapabilities:l}={}){let u=await this.getProvider();if(!u)throw new Q1;let d=[];if(r)d=await this.getAccounts().catch(()=>[]);else if(t)try{d=(await u.request({method:`wallet_requestPermissions`,params:[{eth_accounts:{}}]}))[0]?.caveats?.[0]?.value?.map(e=>pn(e)),d.length>0&&(d=await this.getAccounts())}catch(e){let t=e;if(t.code===so.code)throw new so(t);if(t.code===no.code)throw t}try{!d?.length&&!r&&(d=(await u.request({method:`eth_requestAccounts`})).map(e=>pn(e))),o&&=(u.removeListener(`connect`,o),void 0),i||(i=this.onAccountsChanged.bind(this),u.on(`accountsChanged`,i)),a||(a=this.onChainChanged.bind(this),u.on(`chainChanged`,a)),s||(s=this.onDisconnect.bind(this),u.on(`disconnect`,s));let f=await this.getChainId();return n&&f!==n&&(f=(await this.switchChain({chainId:n}).catch(e=>{if(e.code===so.code)throw e;return{id:f}}))?.id??f),t&&await c.storage?.removeItem(`${this.id}.disconnected`),e.target||await c.storage?.setItem(`injected.connected`,!0),{accounts:l?d.map(e=>({address:e,capabilities:{}})):d,chainId:f}}catch(e){let t=e;throw t.code===so.code?new so(t):t.code===no.code?new no(t):t}},async disconnect(){let n=await this.getProvider();if(!n)throw new Q1;a&&=(n.removeListener(`chainChanged`,a),void 0),s&&=(n.removeListener(`disconnect`,s),void 0),o||(o=this.onConnect.bind(this),n.on(`connect`,o));try{await bl(()=>n.request({method:`wallet_revokePermissions`,params:[{eth_accounts:{}}]}),{timeout:100})}catch{}t&&await c.storage?.setItem(`${this.id}.disconnected`,!0),e.target||await c.storage?.removeItem(`injected.connected`)},async getAccounts(){let e=await this.getProvider();if(!e)throw new Q1;return(await e.request({method:`eth_accounts`})).map(e=>pn(e))},async getChainId(){let e=await this.getProvider();if(!e)throw new Q1;let t=await e.request({method:`eth_chainId`});return Number(t)},async getProvider(){if(typeof window>`u`)return;let e,t=r();return e=typeof t.provider==`function`?t.provider(window):typeof t.provider==`string`?o0(window,t.provider):t.provider,e&&!e.removeListener&&(`off`in e&&typeof e.off==`function`?e.removeListener=e.off:e.removeListener=()=>{}),e},async isAuthorized(){try{if(t&&await c.storage?.getItem(`${this.id}.disconnected`)||!e.target&&!await c.storage?.getItem(`injected.connected`))return!1;let r=await this.getProvider();if(!r&&n!==void 0&&n!==!1){let e=typeof n==`number`?n:1e3;r=await new Promise(t=>{let n=()=>{clearTimeout(r),typeof window<`u`&&window.removeEventListener(`ethereum#initialized`,n),t(this.getProvider())},r=setTimeout(n,e);typeof window<`u`&&window.addEventListener(`ethereum#initialized`,n)})}if(!r)throw new Q1;return!!(await qd(()=>this.getAccounts())).length}catch{return!1}},async switchChain({addEthereumChainParameter:e,chainId:t}){let n=await this.getProvider();if(!n)throw new Q1;let r=c.chains.find(e=>e.id===t);if(!r)throw new po(new i1);let i=new Promise(e=>{let n=(r=>{`chainId`in r&&r.chainId===t&&(c.emitter.off(`change`,n),e())});c.emitter.on(`change`,n)});try{return await Promise.all([n.request({method:`wallet_switchEthereumChain`,params:[{chainId:N(t)}]}).then(async()=>{await this.getChainId()===t&&c.emitter.emit(`change`,{chainId:t})}),i]),r}catch(a){let o=a;if(o.code===4902||o?.data?.originalError?.code===4902)try{let{default:a,...o}=r.blockExplorers??{},s;e?.blockExplorerUrls?s=e.blockExplorerUrls:a&&(s=[a.url,...Object.values(o).map(e=>e.url)]);let l;l=e?.rpcUrls?.length?e.rpcUrls:[r.rpcUrls.default?.http[0]??``];let u={blockExplorerUrls:s,chainId:N(t),chainName:e?.chainName??r.name,iconUrls:e?.iconUrls,nativeCurrency:e?.nativeCurrency??r.nativeCurrency,rpcUrls:l};return await Promise.all([n.request({method:`wallet_addEthereumChain`,params:[u]}).then(async()=>{if(await this.getChainId()===t)c.emitter.emit(`change`,{chainId:t});else throw new so(Error(`User rejected switch after adding network.`))}),i]),r}catch(e){throw new so(e)}throw o.code===so.code?new so(o):new po(o)}},async onAccountsChanged(e){if(e.length===0)this.onDisconnect();else if(c.emitter.listenerCount(`connect`)){let e=(await this.getChainId()).toString();this.onConnect({chainId:e}),t&&await c.storage?.removeItem(`${this.id}.disconnected`)}else c.emitter.emit(`change`,{accounts:e.map(e=>pn(e))})},onChainChanged(e){let t=Number(e);c.emitter.emit(`change`,{chainId:t})},async onConnect(e){let t=await this.getAccounts();if(t.length===0)return;let n=Number(e.chainId);c.emitter.emit(`connect`,{accounts:t,chainId:n});let r=await this.getProvider();r&&(o&&=(r.removeListener(`connect`,o),void 0),i||(i=this.onAccountsChanged.bind(this),r.on(`accountsChanged`,i)),a||(a=this.onChainChanged.bind(this),r.on(`chainChanged`,a)),s||(s=this.onDisconnect.bind(this),r.on(`disconnect`,s)))},async onDisconnect(e){let t=await this.getProvider();e&&e.code===1013&&t&&(await this.getAccounts()).length||(c.emitter.emit(`disconnect`),t&&(a&&=(t.removeListener(`chainChanged`,a),void 0),s&&=(t.removeListener(`disconnect`,s),void 0),o||(o=this.onConnect.bind(this),t.on(`connect`,o))))}}))}var a0={coinbaseWallet:{id:`coinbaseWallet`,name:`Coinbase Wallet`,provider(e){return e?.coinbaseWalletExtension?e.coinbaseWalletExtension:o0(e,`isCoinbaseWallet`)}},metaMask:{id:`metaMask`,name:`MetaMask`,provider(e){return o0(e,e=>{if(!e.isMetaMask||e.isBraveWallet&&!e._events&&!e._state)return!1;for(let t of[`isApexWallet`,`isAvalanche`,`isBitKeep`,`isBlockWallet`,`isKuCoinWallet`,`isMathWallet`,`isOkxWallet`,`isOKExWallet`,`isOneInchIOSWallet`,`isOneInchAndroidWallet`,`isOpera`,`isPhantom`,`isPortal`,`isRabby`,`isTokenPocket`,`isTokenary`,`isUniswapWallet`,`isZerion`])if(e[t])return!1;return!0})}},phantom:{id:`phantom`,name:`Phantom`,provider(e){return e?.phantom?.ethereum?e.phantom?.ethereum:o0(e,`isPhantom`)}}};function o0(e,t){function n(e){return typeof t==`function`?t(e):typeof t!=`string`||e[t]}let r=e.ethereum;if(r?.providers)return r.providers.find(e=>n(e));if(r&&n(r))return r}function s0(e){if(typeof window>`u`)return;let t=t=>e(t.detail);return window.addEventListener(`eip6963:announceProvider`,t),window.dispatchEvent(new CustomEvent(`eip6963:requestProvider`)),()=>window.removeEventListener(`eip6963:announceProvider`,t)}function c0(){let e=new Set,t=[],n=()=>s0(n=>{t.some(({info:e})=>e.uuid===n.info.uuid)||(t=[...t,n],e.forEach(e=>e(t,{added:[n]})))}),r=n();return{_listeners(){return e},clear(){e.forEach(e=>e([],{removed:[...t]})),t=[]},destroy(){this.clear(),e.clear(),r?.()},findProvider({rdns:e}){return t.find(t=>t.info.rdns===e)},getProviders(){return t},reset(){this.clear(),r?.(),r=n()},subscribe(n,{emitImmediately:r}={}){return e.add(n),r&&n(t,{added:t}),()=>e.delete(n)}}}var l0=e=>(t,n,r)=>{let i=r.subscribe;return r.subscribe=(e,t,n)=>{let a=e;if(t){let i=n?.equalityFn||Object.is,o=e(r.getState());a=n=>{let r=e(n);if(!i(o,r)){let e=o;t(o=r,e)}},n?.fireImmediately&&t(o,o)}return i(a)},e(t,n,r)};function u0(e,t){let n;try{n=e()}catch{return}return{getItem:e=>{let r=e=>e===null?null:JSON.parse(e,t?.reviver),i=n.getItem(e)??null;return i instanceof Promise?i.then(r):r(i)},setItem:(e,r)=>n.setItem(e,JSON.stringify(r,t?.replacer)),removeItem:e=>n.removeItem(e)}}var d0=e=>t=>{try{let n=e(t);return n instanceof Promise?n:{then(e){return d0(e)(n)},catch(e){return this}}}catch(e){return{then(e){return this},catch(t){return d0(t)(e)}}}},f0=(e,t)=>(n,r,i)=>{let a={storage:u0(()=>localStorage),partialize:e=>e,version:0,merge:(e,t)=>({...t,...e}),...t},o=!1,s=new Set,c=new Set,l=a.storage;if(!l)return e((...e)=>{console.warn(`[zustand persist middleware] Unable to update item '${a.name}', the given storage is currently unavailable.`),n(...e)},r,i);let u=()=>{let e=a.partialize({...r()});return l.setItem(a.name,{state:e,version:a.version})},d=i.setState;i.setState=(e,t)=>{d(e,t),u()};let f=e((...e)=>{n(...e),u()},r,i);i.getInitialState=()=>f;let p,m=()=>{if(!l)return;o=!1,s.forEach(e=>e(r()??f));let e=a.onRehydrateStorage?.call(a,r()??f)||void 0;return d0(l.getItem.bind(l))(a.name).then(e=>{if(e){if(typeof e.version==`number`&&e.version!==a.version){if(a.migrate)return[!0,a.migrate(e.state,e.version)];console.error(`State loaded from storage couldn't be migrated since no migrate function was provided`)}else return[!1,e.state]}return[!1,void 0]}).then(e=>{let[t,i]=e;if(p=a.merge(i,r()??f),n(p,!0),t)return u()}).then(()=>{e?.(p,void 0),p=r(),o=!0,c.forEach(e=>e(p))}).catch(t=>{e?.(void 0,t)})};return i.persist={setOptions:e=>{a={...a,...e},e.storage&&(l=e.storage)},clearStorage:()=>{l?.removeItem(a.name)},getOptions:()=>a,rehydrate:()=>m(),hasHydrated:()=>o,onHydrate:e=>(s.add(e),()=>{s.delete(e)}),onFinishHydration:e=>(c.add(e),()=>{c.delete(e)})},a.skipHydration||m(),p||f},p0=e=>{let t,n=new Set,r=(e,r)=>{let i=typeof e==`function`?e(t):e;if(!Object.is(i,t)){let e=t;t=r??(typeof i!=`object`||!i)?i:Object.assign({},t,i),n.forEach(n=>n(t,e))}},i=()=>t,a={setState:r,getState:i,getInitialState:()=>o,subscribe:e=>(n.add(e),()=>n.delete(e))},o=t=e(r,i,a);return a},m0=e=>e?p0(e):p0,h0=l(o(((e,t)=>{var n=Object.prototype.hasOwnProperty,r=`~`;function i(){}Object.create&&(i.prototype=Object.create(null),new i().__proto__||(r=!1));function a(e,t,n){this.fn=e,this.context=t,this.once=n||!1}function o(e,t,n,i,o){if(typeof n!=`function`)throw TypeError(`The listener must be a function`);var s=new a(n,i||e,o),c=r?r+t:t;return e._events[c]?e._events[c].fn?e._events[c]=[e._events[c],s]:e._events[c].push(s):(e._events[c]=s,e._eventsCount++),e}function s(e,t){--e._eventsCount===0?e._events=new i:delete e._events[t]}function c(){this._events=new i,this._eventsCount=0}c.prototype.eventNames=function(){var e=[],t,i;if(this._eventsCount===0)return e;for(i in t=this._events)n.call(t,i)&&e.push(r?i.slice(1):i);return Object.getOwnPropertySymbols?e.concat(Object.getOwnPropertySymbols(t)):e},c.prototype.listeners=function(e){var t=r?r+e:e,n=this._events[t];if(!n)return[];if(n.fn)return[n.fn];for(var i=0,a=n.length,o=Array(a);i<a;i++)o[i]=n[i].fn;return o},c.prototype.listenerCount=function(e){var t=r?r+e:e,n=this._events[t];return n?n.fn?1:n.length:0},c.prototype.emit=function(e,t,n,i,a,o){var s=r?r+e:e;if(!this._events[s])return!1;var c=this._events[s],l=arguments.length,u,d;if(c.fn){switch(c.once&&this.removeListener(e,c.fn,void 0,!0),l){case 1:return c.fn.call(c.context),!0;case 2:return c.fn.call(c.context,t),!0;case 3:return c.fn.call(c.context,t,n),!0;case 4:return c.fn.call(c.context,t,n,i),!0;case 5:return c.fn.call(c.context,t,n,i,a),!0;case 6:return c.fn.call(c.context,t,n,i,a,o),!0}for(d=1,u=Array(l-1);d<l;d++)u[d-1]=arguments[d];c.fn.apply(c.context,u)}else{var f=c.length,p;for(d=0;d<f;d++)switch(c[d].once&&this.removeListener(e,c[d].fn,void 0,!0),l){case 1:c[d].fn.call(c[d].context);break;case 2:c[d].fn.call(c[d].context,t);break;case 3:c[d].fn.call(c[d].context,t,n);break;case 4:c[d].fn.call(c[d].context,t,n,i);break;default:if(!u)for(p=1,u=Array(l-1);p<l;p++)u[p-1]=arguments[p];c[d].fn.apply(c[d].context,u)}}return!0},c.prototype.on=function(e,t,n){return o(this,e,t,n,!1)},c.prototype.once=function(e,t,n){return o(this,e,t,n,!0)},c.prototype.removeListener=function(e,t,n,i){var a=r?r+e:e;if(!this._events[a])return this;if(!t)return s(this,a),this;var o=this._events[a];if(o.fn)o.fn!==t||i&&!o.once||n&&o.context!==n||s(this,a);else{for(var c=0,l=[],u=o.length;c<u;c++)(o[c].fn!==t||i&&!o[c].once||n&&o[c].context!==n)&&l.push(o[c]);l.length?this._events[a]=l.length===1?l[0]:l:s(this,a)}return this},c.prototype.removeAllListeners=function(e){var t;return e?(t=r?r+e:e,this._events[t]&&s(this,t)):(this._events=new i,this._eventsCount=0),this},c.prototype.off=c.prototype.removeListener,c.prototype.addListener=c.prototype.on,c.prefixed=r,c.EventEmitter=c,t!==void 0&&(t.exports=c)}))(),1),g0=class{constructor(e){Object.defineProperty(this,"uid",{enumerable:!0,configurable:!0,writable:!0,value:e}),Object.defineProperty(this,"_emitter",{enumerable:!0,configurable:!0,writable:!0,value:new h0.default})}on(e,t){this._emitter.on(e,t)}once(e,t){this._emitter.once(e,t)}off(e,t){this._emitter.off(e,t)}emit(e,...t){let n=t[0];this._emitter.emit(e,{uid:this.uid,...n})}listenerCount(e){return this._emitter.listenerCount(e)}};function _0(e){return new g0(e)}function v0(e,t){return JSON.parse(e,(e,n)=>{let r=n;return r?.__type===`bigint`&&(r=BigInt(r.value)),r?.__type===`Map`&&(r=new Map(r.value)),t?.(e,r)??r})}function y0(e,t){return e.slice(0,t).join(`.`)||`.`}function b0(e,t){let{length:n}=e;for(let r=0;r<n;++r)if(e[r]===t)return r+1;return 0}function x0(e,t){let n=typeof e==`function`,r=typeof t==`function`,i=[],a=[];return function(o,s){if(typeof s==`object`){if(i.length){let e=b0(i,this);e===0?i[i.length]=this:(i.splice(e),a.splice(e)),a[a.length]=o;let n=b0(i,s);if(n!==0)return r?t.call(this,o,s,y0(a,n)):`[ref=${y0(a,n)}]`}else i[0]=s,a[0]=o}return n?e.call(this,o,s):s}}function S0(e,t,n,r){return JSON.stringify(e,x0((e,n)=>{let r=n;return typeof r==`bigint`&&(r={__type:`bigint`,value:n.toString()}),r instanceof Map&&(r={__type:`Map`,value:Array.from(n.entries())}),t?.(e,r)??r},r),n??void 0)}function C0(e){let{deserialize:t=v0,key:n=`wagmi`,serialize:r=S0,storage:i=w0}=e;function a(e){return e instanceof Promise?e.then(e=>e).catch(()=>null):e}return{...i,key:n,async getItem(e,r){let o=await a(i.getItem(`${n}.${e}`));return o?t(o)??null:r??null},async setItem(e,t){let o=`${n}.${e}`;t===null?await a(i.removeItem(o)):await a(i.setItem(o,r(t)))},async removeItem(e){await a(i.removeItem(`${n}.${e}`))}}}var w0={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};function T0(){let e=typeof window<`u`&&window.localStorage?window.localStorage:w0;return{getItem(t){return e.getItem(t)},removeItem(t){e.removeItem(t)},setItem(t,n){try{e.setItem(t,n)}catch{}}}}var E0=256,D0=E0,O0;function k0(e=11){if(!O0||D0+e>E0*2){O0=``,D0=0;for(let e=0;e<E0;e++)O0+=(256+Math.random()*256|0).toString(16).substring(1)}return O0.substring(D0,D0+++e)}function A0(e){let{multiInjectedProviderDiscovery:t=!0,storage:n=C0({storage:T0()}),syncConnectedChain:r=!0,ssr:i=!1,...a}=e,o=typeof window<`u`&&t?c0():void 0,s=m0(()=>a.chains),c=m0(()=>{let e=[],t=new Set;for(let n of a.connectors??[]){let r=l(n);if(e.push(r),!i&&r.rdns){let e=typeof r.rdns==`string`?[r.rdns]:r.rdns;for(let n of e)t.add(n)}}if(!i&&o){let n=o.getProviders();for(let r of n)t.has(r.info.rdns)||e.push(l(u(r)))}return e});function l(e){let t=_0(k0()),r,i={...e({emitter:t,chains:s.getState(),get providers(){if(!o||!r)return[];let e=typeof r==`string`?[r]:r,t=o.getProviders();return e.flatMap(e=>t.filter(t=>t.info.rdns===e))},storage:n,transports:a.transports}),emitter:t,uid:t.uid};return r=i.rdns,t.on(`connect`,y),i.setup?.(),i}function u(e){let{info:t}=e,n=e.provider;return i0({target:{...t,id:t.rdns,provider:n}})}let d=new Map;function f(e={}){let t=e.chainId??g.getState().chainId,n=s.getState().find(e=>e.id===t);if(e.chainId&&!n)throw new i1;{let e=d.get(g.getState().chainId);if(e&&!n)return e;if(!n)throw new i1}{let e=d.get(t);if(e)return e}let r;if(a.client)r=a.client({chain:n});else{let e=n.id,t=s.getState().map(e=>e.id),i={},o=Object.entries(a);for(let[n,r]of o)if(n!==`chains`&&n!==`client`&&n!==`connectors`&&n!==`transports`){if(typeof r==`object`){if(e in r)i[n]=r[e];else{if(t.some(e=>e in r))continue;i[n]=r}}else i[n]=r}r=d1({...i,chain:n,batch:i.batch??{multicall:!0},transport:t=>a.transports[e]({...t,connectors:c})})}return d.set(t,r),r}function p(){return{chainId:s.getState()[0].id,connections:new Map,current:null,status:`disconnected`}}let m,h=`0.0.0-canary-`;m=`3.6.10`.startsWith(h)?Number.parseInt(Q_.replace(h,``),10):Number.parseInt(`3.6.10`.split(`.`)[0]??`0`,10);let g=m0(l0(n?f0(p,{migrate(e,t){if(t===m)return e;let n=p(),r=_(e,n.chainId);return{...n,chainId:r}},name:`store`,partialize(e){return{connections:{__type:`Map`,value:Array.from(e.connections.entries()).map(([e,t])=>{let{id:n,name:r,type:i,uid:a}=t.connector,o={id:n,name:r,type:i,uid:a};return[e,{...t,connector:o}]})},chainId:e.chainId,current:e.current}},merge(e,t){typeof e==`object`&&e&&`status`in e&&delete e.status;let n=_(e,t.chainId);return{...t,...e,chainId:n}},skipHydration:i,storage:n,version:m}):p));g.setState(p());function _(e,t){return e&&typeof e==`object`&&`chainId`in e&&typeof e.chainId==`number`&&s.getState().some(t=>t.id===e.chainId)?e.chainId:t}r&&g.subscribe(({connections:e,current:t})=>t?e.get(t)?.chainId:void 0,e=>{if(s.getState().some(t=>t.id===e))return g.setState(t=>({...t,chainId:e??t.chainId}))}),o?.subscribe(e=>{let t=new Set,r=new Set;for(let e of c.getState())if(t.add(e.id),e.rdns){let t=typeof e.rdns==`string`?[e.rdns]:e.rdns;for(let e of t)r.add(e)}let i=[];for(let n of e){if(r.has(n.info.rdns))continue;let e=l(u(n));t.has(e.id)||i.push(e)}(!n||g.persist.hasHydrated())&&c.setState(e=>[...e,...i],!0)});function v(e){g.setState(t=>{let n=t.connections.get(e.uid);return n?{...t,connections:new Map(t.connections).set(e.uid,{accounts:e.accounts??n.accounts,chainId:e.chainId??n.chainId,connector:n.connector})}:t})}function y(e){g.getState().status!==`connecting`&&g.getState().status!==`reconnecting`&&g.setState(t=>{let n=c.getState().find(t=>t.uid===e.uid);return n?(n.emitter.listenerCount(`connect`)&&n.emitter.off(`connect`,y),n.emitter.listenerCount(`change`)||n.emitter.on(`change`,v),n.emitter.listenerCount(`disconnect`)||n.emitter.on(`disconnect`,b),{...t,connections:new Map(t.connections).set(e.uid,{accounts:e.accounts,chainId:e.chainId,connector:n}),current:e.uid,status:`connected`}):t})}function b(e){g.setState(t=>{let n=t.connections.get(e.uid);if(n){let e=n.connector;e.emitter.listenerCount(`change`)&&n.connector.emitter.off(`change`,v),e.emitter.listenerCount(`disconnect`)&&n.connector.emitter.off(`disconnect`,b),e.emitter.listenerCount(`connect`)||n.connector.emitter.on(`connect`,y)}if(t.connections.delete(e.uid),t.connections.size===0)return{...t,connections:new Map,current:null,status:`disconnected`};let r=t.connections.values().next().value;return{...t,connections:new Map(t.connections),current:r.connector.uid}})}return{get chains(){return s.getState()},get connectors(){return c.getState()},storage:n,getClient:f,get state(){return g.getState()},setState(e){let t;t=typeof e==`function`?e(g.getState()):e;let n=p();typeof t!=`object`&&(t=n),Object.keys(n).some(e=>!(e in t))&&(t=n),g.setState(t,!0)},subscribe(e,t,n){return g.subscribe(e,t,n?{...n,fireImmediately:n.emitImmediately}:void 0)},_internal:{mipd:o,async revalidate(){let e=g.getState(),t=e.connections,n=e.current;for(let[,e]of t){let r=e.connector;r.isAuthorized&&await r.isAuthorized().catch(()=>!1)||(t.delete(r.uid),n===r.uid&&(n=null))}g.setState(e=>({...e,connections:t,current:n}))},store:g,ssr:!!i,syncConnectedChain:r,transports:a.transports,chains:{setState(e){let t=typeof e==`function`?e(s.getState()):e;if(t.length!==0)return s.setState(t,!0)},subscribe(e){return s.subscribe(e)}},connectors:{providerDetailToConnector:u,setup:l,setState(e){return c.setState(typeof e==`function`?e(c.getState()):e,!0)},subscribe(e){return c.subscribe(e)}},events:{change:v,connect:y,disconnect:b}}}}function j0(e,t){let{initialState:n,reconnectOnMount:r}=t;return n&&!e._internal.store.persist.hasHydrated()&&e.setState({...n,chainId:e.chains.some(e=>e.id===n.chainId)?n.chainId:e.chains[0].id,connections:r?n.connections:new Map,status:r?`reconnecting`:`disconnected`}),{async onMount(){e._internal.ssr&&(await e._internal.store.persist.rehydrate(),e._internal.mipd&&e._internal.connectors.setState(t=>{let n=new Set;for(let e of t??[])if(e.rdns){let t=Array.isArray(e.rdns)?e.rdns:[e.rdns];for(let e of t)n.add(e)}let r=[],i=e._internal.mipd?.getProviders()??[];for(let t of i){if(n.has(t.info.rdns))continue;let i=e._internal.connectors.providerDetailToConnector(t),a=e._internal.connectors.setup(i);r.push(a)}return[...t,...r]})),r?Z1(e):e.storage&&e.setState(e=>({...e,connections:new Map}))}}}function M0(e,t){return j1(e,t)}var Q=l(d(),1);function N0(e){let{children:t,config:n,initialState:r,reconnectOnMount:i=!0}=e,{onMount:a}=j0(n,{initialState:r,reconnectOnMount:i});n._internal.ssr||a();let o=(0,Q.useRef)(!0);return(0,Q.useEffect)(()=>{if(o.current&&n._internal.ssr)return a(),()=>{o.current=!1}},[]),t}var P0=(0,Q.createContext)(void 0);function F0(e){let{children:t,config:n}=e,r={value:n};return(0,Q.createElement)(N0,e,(0,Q.createElement)(P0.Provider,r,t))}var I0=`3.7.12`,L0=()=>`wagmi@${I0}`,R0=class extends r1{constructor(){super(...arguments),Object.defineProperty(this,"name",{enumerable:!0,configurable:!0,writable:!0,value:`WagmiError`})}get docsBaseUrl(){return`https://wagmi.sh/react`}get version(){return L0()}},z0=class extends R0{constructor(){super("`useConfig` must be used within `WagmiProvider`.",{docsPath:`/api/WagmiProvider`}),Object.defineProperty(this,"name",{enumerable:!0,configurable:!0,writable:!0,value:`WagmiProviderNotFoundError`})}},B0=class{constructor(){this.listeners=new Set,this.subscribe=this.subscribe.bind(this)}subscribe(e){return this.listeners.add(e),this.onSubscribe(),()=>{this.listeners.delete(e),this.onUnsubscribe()}}hasListeners(){return this.listeners.size>0}onSubscribe(){}onUnsubscribe(){}},V0=new class extends B0{#e;#t;#n;constructor(){super(),this.#n=e=>{if(typeof window<`u`&&window.addEventListener){let t=()=>e();return window.addEventListener(`visibilitychange`,t,!1),()=>{window.removeEventListener(`visibilitychange`,t)}}}}onSubscribe(){this.#t||this.setEventListener(this.#n)}onUnsubscribe(){this.hasListeners()||(this.#t?.(),this.#t=void 0)}setEventListener(e){this.#n=e,this.#t?.(),this.#t=e(e=>{typeof e==`boolean`?this.setFocused(e):this.onFocus()})}setFocused(e){this.#e!==e&&(this.#e=e,this.onFocus())}onFocus(){let e=this.isFocused();this.listeners.forEach(t=>{t(e)})}isFocused(){return typeof this.#e==`boolean`?this.#e:globalThis.document?.visibilityState!==`hidden`}},H0={setTimeout:(e,t)=>setTimeout(e,t),clearTimeout:e=>clearTimeout(e),setInterval:(e,t)=>setInterval(e,t),clearInterval:e=>clearInterval(e)},U0=new class{#e=H0;setTimeoutProvider(e){this.#e=e}setTimeout(e,t){return this.#e.setTimeout(e,t)}clearTimeout(e){this.#e.clearTimeout(e)}setInterval(e,t){return this.#e.setInterval(e,t)}clearInterval(e){this.#e.clearInterval(e)}};function W0(e){setTimeout(e,0)}var G0=typeof window>`u`||`Deno`in globalThis;function K0(){}function q0(e,t){return typeof e==`function`?e(t):e}function J0(e){return typeof e==`number`&&e>=0&&e!==1/0}function Y0(e,t){return Math.max(e+(t||0)-Date.now(),0)}function X0(e,t){return typeof e==`function`?e(t):e}function Z0(e,t){let{type:n=`all`,exact:r,fetchStatus:i,predicate:a,queryKey:o,stale:s}=e;if(o){if(r){if(t.queryHash!==$0(o,t.options))return!1}else if(!tv(t.queryKey,o))return!1}if(n!==`all`){let e=t.isActive();if(n===`active`&&!e||n===`inactive`&&e)return!1}return!(typeof s==`boolean`&&t.isStale()!==s||i&&i!==t.state.fetchStatus||a&&!a(t))}function Q0(e,t){let{exact:n,status:r,predicate:i,mutationKey:a}=e;if(a){if(!t.options.mutationKey)return!1;if(n){if(ev(t.options.mutationKey)!==ev(a))return!1}else if(!tv(t.options.mutationKey,a))return!1}return!(r&&t.state.status!==r||i&&!i(t))}function $0(e,t){return(t?.queryKeyHashFn||ev)(e)}function ev(e){return JSON.stringify(e,(e,t)=>ov(t)?Object.keys(t).sort().reduce((e,n)=>(e[n]=t[n],e),{}):t)}function tv(e,t){if(e===t)return!0;if(typeof e!=typeof t)return!1;if(e&&t&&typeof e==`object`&&typeof t==`object`){if(Array.isArray(e)!==Array.isArray(t))return!1;if(Array.isArray(e)&&Array.isArray(t)){if(t.length>e.length)return!1;for(let n=0;n<t.length;n++)if(!tv(e[n],t[n]))return!1;return!0}let n=Object.keys(t);for(let r of n)if(!tv(e[r],t[r]))return!1;return!0}return!1}var nv=Object.prototype.hasOwnProperty;function rv(e,t,n=0){if(e===t)return e;if(n>500)return t;let r=av(e)&&av(t);if(!r&&!(ov(e)&&ov(t)))return t;let i=(r?e:Object.keys(e)).length,a=r?t:Object.keys(t),o=a.length,s=r?Array(o):{},c=0;for(let l=0;l<o;l++){let o=r?l:a[l],u=e[o],d=t[o];if(u===d){s[o]=u,(r?l<i:nv.call(e,o))&&c++;continue}if(u===null||d===null||typeof u!=`object`||typeof d!=`object`){s[o]=d;continue}let f=rv(u,d,n+1);s[o]=f,f===u&&c++}return i===o&&c===i?e:s}function iv(e,t){if(!t||Object.keys(e).length!==Object.keys(t).length)return!1;for(let n of Object.keys(e))if(!nv.call(t,n)||e[n]!==t[n])return!1;return!0}function av(e){return Array.isArray(e)&&e.length===Object.keys(e).length}function ov(e){if(!sv(e))return!1;let t=Object.getPrototypeOf(e),n=t?.constructor;if(n===void 0)return!0;if(typeof n!=`function`)return!1;let r=n.prototype;return!(!sv(r)||!r.hasOwnProperty(`isPrototypeOf`)||t!==Object.prototype)}function sv(e){return Object.prototype.toString.call(e)===`[object Object]`}function cv(e){return new Promise(t=>{U0.setTimeout(t,e)})}function lv(e,t,n){return typeof n.structuralSharing==`function`?n.structuralSharing(e,t):n.structuralSharing===!1?t:rv(e,t)}function uv(e,t,n,r){let i=r?[t,...e]:[...e,t];return n&&i.length>n?r?i.slice(0,n):i.slice(-n):i}var dv=Symbol();function fv(e,t){return!e.queryFn&&t?.initialPromise?()=>t.initialPromise:!e.queryFn||e.queryFn===dv?()=>Promise.reject(Error(`Missing queryFn: '${e.queryHash}'`)):e.queryFn}function pv(e,t){return typeof e==`function`?e(...t):!!e}var mv=Symbol();function hv(e,t,n,r){let i=!1,a;return Object.defineProperties(e,{[mv]:{value:r},signal:{enumerable:!0,get:()=>(a??=t(),i||(i=!0,a.aborted?n():a.addEventListener(`abort`,n,{once:!0})),a)}}),e}var gv=()=>G0,_v=()=>gv();function vv(e){return{onFetch:(t,n)=>{let r=t.options,i=t.fetchOptions?.meta?.fetchMore?.direction,a=t.state.data?.pages||[],o=t.state.data?.pageParams||[],s={pages:[],pageParams:[]},c=0,l=async()=>{let n=!1,l=t,u=e=>{hv(e,()=>t.signal,()=>n=!0,l[mv])},d=fv(t.options,t.fetchOptions),f=async(e,r,i)=>{if(n)return Promise.reject(t.signal.reason);if(r==null&&e.pages.length)return Promise.resolve(e);let a=(()=>{let e={client:t.client,queryKey:t.queryKey,pageParam:r,direction:i?`backward`:`forward`,meta:t.options.meta};return u(e),e})(),o=await d(a),{maxPages:s}=t.options;return{pages:uv(e.pages,o,s,i),pageParams:uv(e.pageParams,r,s,i)}};if(i&&a.length){let e=i===`backward`,t=e?bv:yv,n={pages:a,pageParams:o};s=await f(n,t(r,n),e)}else{let t=e??a.length;do{let e=c===0?o[0]===void 0?r.initialPageParam:o[0]:yv(r,s);if(c>0&&e==null)break;s=await f(s,e),c++}while(c<t)}return s};t.fetchFn=t.options.persister?()=>t.options.persister?.(l,{client:t.client,queryKey:t.queryKey,meta:t.options.meta,signal:t.signal},n):l}}}function yv(e,{pages:t,pageParams:n}){let r=t.length-1;return t.length>0?e.getNextPageParam(t[r],t,n[r],n):void 0}function bv(e,{pages:t,pageParams:n}){return t.length>0?e.getPreviousPageParam?.(t[0],t,n[0],n):void 0}var xv=W0;function Sv(){let e=[],t=0,n=e=>{e()},r=e=>{e()},i=xv,a=r=>{t?e.push(r):i(()=>{n(r)})},o=()=>{let t=e;e=[],t.length&&i(()=>{r(()=>{t.forEach(e=>{n(e)})})})};return{batch:e=>{let n;t++;try{n=e()}finally{t--,t||o()}return n},batchCalls:e=>(...t)=>{a(()=>{e(...t)})},schedule:a,setNotifyFunction:e=>{n=e},setBatchNotifyFunction:e=>{r=e},setScheduler:e=>{i=e}}}var Cv=Sv(),wv=class{#e;destroy(){this.clearGcTimeout()}scheduleGc(){this.clearGcTimeout(),J0(this.gcTime)&&(this.#e=U0.setTimeout(()=>{this.optionalRemove()},this.gcTime))}updateGcTime(e){this.gcTime=Math.max(this.gcTime||0,e??(_v()?1/0:3e5))}clearGcTimeout(){this.#e!==void 0&&(U0.clearTimeout(this.#e),this.#e=void 0)}},Tv=new class extends B0{#e=!0;#t;#n;constructor(){super(),this.#n=e=>{if(typeof window<`u`&&window.addEventListener){let t=()=>e(!0),n=()=>e(!1);return window.addEventListener(`online`,t,!1),window.addEventListener(`offline`,n,!1),()=>{window.removeEventListener(`online`,t),window.removeEventListener(`offline`,n)}}}}onSubscribe(){this.#t||this.setEventListener(this.#n)}onUnsubscribe(){this.hasListeners()||(this.#t?.(),this.#t=void 0)}setEventListener(e){this.#n=e,this.#t?.(),this.#t=e(this.setOnline.bind(this))}setOnline(e){this.#e!==e&&(this.#e=e,this.listeners.forEach(t=>{t(e)}))}isOnline(){return this.#e}};function Ev(e){return Math.min(1e3*2**e,3e4)}function Dv(e){return(e??`online`)!==`online`||Tv.isOnline()}var Ov=class extends Error{constructor(e){super(`CancelledError`),this.revert=e?.revert,this.silent=e?.silent}};function kv(e){let t=!1,n=0,r,i=`pending`,a,o,s=new Promise((e,t)=>{a=e,o=t});s.catch(K0);let c=()=>i!==`pending`,l=t=>{if(!c()){let n=new Ov(t);h(n),e.onCancel?.(n)}},u=()=>{t=!0},d=()=>{t=!1},f=()=>V0.isFocused()&&(e.networkMode===`always`||Tv.isOnline())&&e.canRun(),p=()=>Dv(e.networkMode)&&e.canRun(),m=e=>{c()||(r?.(),i=`resolved`,a(e))},h=e=>{c()||(r?.(),i=`rejected`,o(e))},g=t=>new Promise(n=>{r=e=>{(c()||t())&&n(e)},e.onPause?.()}).then(()=>{r=void 0,c()||e.onContinue?.()}),_=()=>{if(c())return;let r,i=n===0?e.initialPromise:void 0;try{r=i??e.fn()}catch(e){r=Promise.reject(e)}Promise.resolve(r).then(m).catch(r=>{if(c())return;let i=e.retry??(_v()?0:3),a=e.retryDelay??Ev,o=typeof a==`function`?a(n,r):a,s=i===!0||typeof i==`number`&&n<i||typeof i==`function`&&i(n,r);t||!s?h(r):(n++,e.onFail?.(n,r),cv(o).then(()=>c()||f()?void 0:g(f)).then(()=>{t?h(r):_()}))})};return{promise:s,status:()=>i,cancel:l,continue:()=>(r?.(),s),cancelRetry:u,continueRetry:d,canStart:p,start:()=>(p()?_():g(p).then(_),s)}}var Av=class extends wv{#e;#t;#n;#r;#i;#a;#o;#s;#c;constructor(e){super(),this.#c=!1,this.#s=e.defaultOptions,this.setOptions(e.options),this.observers=[],this.#i=e.client,this.#r=this.#i.getQueryCache(),this.queryKey=e.queryKey,this.queryHash=e.queryHash,this.#t=Nv(this.options),this.state=e.state??this.#t,this.scheduleGc()}get meta(){return this.options.meta}get queryType(){return this.#e}get promise(){return this.#a?.promise}setOptions(e){if(this.options={...this.#s,...e},e?._type&&(this.#e=e._type),this.updateGcTime(this.options.gcTime),this.state&&this.state.data===void 0){let e=Nv(this.options);e.data!==void 0&&(this.setState(Mv(e.data,e.dataUpdatedAt)),this.#t=e)}}optionalRemove(){!this.observers.length&&this.state.fetchStatus===`idle`&&this.#r.remove(this)}setData(e,t){let n=lv(this.state.data,e,this.options);return this.#u({data:n,type:`success`,dataUpdatedAt:t?.updatedAt,manual:t?.manual}),n}setState(e){this.#u({type:`setState`,state:e})}cancel(e){let t=this.#a?.promise;return this.#a?.cancel(e),t?t.then(K0).catch(K0):Promise.resolve()}destroy(){this.cancel({silent:!0}),super.destroy()}get resetState(){return this.#t}reset(){this.destroy(),this.setState(this.resetState)}isActive(){return this.observers.some(e=>X0(e.options.enabled,this)!==!1)}isDisabled(){return this.getObserversCount()>0?!this.isActive():this.options.queryFn===dv||!this.isFetched()}isFetched(){return this.state.dataUpdateCount+this.state.errorUpdateCount>0}isStatic(){return this.state.data!==void 0&&this.getObserversCount()>0&&this.observers.some(e=>X0(e.options.staleTime,this)===`static`)}isStale(){return this.getObserversCount()>0?this.observers.some(e=>e.getCurrentResult().isStale):this.state.data===void 0||this.state.isInvalidated}isStaleByTime(e=0){return this.state.data===void 0?!0:e===`static`?!1:this.state.isInvalidated?!0:!Y0(this.state.dataUpdatedAt,e)}onFocus(){this.observers.find(e=>e.shouldFetchOnWindowFocus())?.refetch({cancelRefetch:!1}),this.#a?.continue()}onOnline(){this.observers.find(e=>e.shouldFetchOnReconnect())?.refetch({cancelRefetch:!1}),this.#a?.continue()}addObserver(e){this.observers.includes(e)||(this.observers.push(e),this.clearGcTimeout(),this.#r.notify({type:`observerAdded`,query:this,observer:e}))}removeObserver(e){let t=this.observers.indexOf(e);t!==-1&&(this.observers.splice(t,1),this.observers.length||(this.#a&&(this.#c||this.state.fetchStatus===`paused`&&this.state.status===`pending`?this.#a.cancel({revert:!0}):this.#a.cancelRetry()),this.#l()),this.#r.notify({type:`observerRemoved`,query:this,observer:e}))}getObserversCount(){return this.observers.length}invalidate(){this.state.isInvalidated||this.#u({type:`invalidate`})}async fetch(e,t){if(this.state.fetchStatus!==`idle`&&this.#a?.status()!==`rejected`){if(this.state.data!==void 0&&t?.cancelRefetch)this.cancel({silent:!0});else if(this.#a&&this.#o)return this.#a.continueRetry(),this.#o}if(e&&this.setOptions(e),!this.options.queryFn){let e=this.observers.find(e=>e.options.queryFn);e&&this.setOptions(e.options)}let n=new AbortController,r=e=>{Object.defineProperties(e,{[mv]:{value:n.signal,enumerable:!0},signal:{enumerable:!0,get:()=>(this.#c=!0,n.signal)}})},i=()=>{let e=fv(this.options,t),n=(()=>{let e={client:this.#i,queryKey:this.queryKey,meta:this.meta};return r(e),e})();return this.#c=!1,this.options.persister?this.options.persister(e,n,this):e(n)},a=(()=>{let e={fetchOptions:t,options:this.options,queryKey:this.queryKey,client:this.#i,state:this.state,fetchFn:i};return r(e),e})();(this.#e===`infinite`?vv(this.options.pages):this.options.behavior)?.onFetch(a,this),this.#n=this.state,(this.state.fetchStatus===`idle`||this.state.fetchMeta!==a.fetchOptions?.meta)&&this.#u({type:`fetch`,meta:a.fetchOptions?.meta});let o=this.#a=kv({initialPromise:t?.initialPromise,fn:a.fetchFn,onCancel:e=>{e instanceof Ov&&e.revert&&this.setState({...this.#n,fetchStatus:`idle`}),n.abort()},onFail:(e,t)=>{this.#u({type:`failed`,failureCount:e,error:t})},onPause:()=>{this.#u({type:`pause`})},onContinue:()=>{this.#u({type:`continue`})},retry:a.options.retry,retryDelay:a.options.retryDelay,networkMode:a.options.networkMode,canRun:()=>!0}),s=(async()=>{try{let e=await o.promise;if(e===void 0)throw Error(`${this.queryHash} data is undefined`);return this.setData(e),this.#r.config.onSuccess?.(e,this),this.#r.config.onSettled?.(e,this.state.error,this),e}catch(e){if(e instanceof Ov){if(e.silent){if(this.#a!==o&&this.#o)return this.#o;throw e}if(e.revert){if(this.state.data===void 0)throw e;return this.state.data}}throw this.#u({type:`error`,error:e}),this.#r.config.onError?.(e,this),this.#r.config.onSettled?.(this.state.data,e,this),e}finally{this.#a===o&&(this.#a=void 0,this.#o=void 0),this.#l()}})();return this.#o=s,o.start(),s}#l(){this.#r.get(this.queryHash)===this&&this.scheduleGc()}#u(e){let t=t=>{switch(e.type){case`failed`:return{...t,fetchFailureCount:e.failureCount,fetchFailureReason:e.error};case`pause`:return{...t,fetchStatus:`paused`};case`continue`:return{...t,fetchStatus:`fetching`};case`fetch`:return{...t,...jv(t.data,this.options),fetchMeta:e.meta??null};case`success`:{let n={...t,...Mv(e.data,e.dataUpdatedAt),dataUpdateCount:t.dataUpdateCount+1,...!e.manual&&{fetchStatus:`idle`,fetchFailureCount:0,fetchFailureReason:null}};return this.#n=e.manual?n:void 0,n}case`error`:{let n=e.error;return{...t,error:n,errorUpdateCount:t.errorUpdateCount+1,errorUpdatedAt:Date.now(),fetchFailureCount:t.fetchFailureCount+1,fetchFailureReason:n,fetchStatus:`idle`,status:`error`,isInvalidated:!0}}case`invalidate`:return{...t,isInvalidated:!0};case`setState`:return{...t,...e.state}}};this.state=t(this.state),Cv.batch(()=>{this.observers.slice().forEach(e=>{e.onQueryUpdate()}),this.#r.notify({query:this,type:`updated`,action:e})})}};function jv(e,t){return{fetchFailureCount:0,fetchFailureReason:null,fetchStatus:Dv(t.networkMode)?`fetching`:`paused`,...e===void 0&&{error:null,status:`pending`}}}function Mv(e,t){return{data:e,dataUpdatedAt:t??Date.now(),error:null,isInvalidated:!1,status:`success`}}function Nv(e){let t=typeof e.initialData==`function`?e.initialData():e.initialData,n=t!==void 0,r=n?typeof e.initialDataUpdatedAt==`function`?e.initialDataUpdatedAt():e.initialDataUpdatedAt:0;return{data:t,dataUpdateCount:0,dataUpdatedAt:n?r??Date.now():0,error:null,errorUpdateCount:0,errorUpdatedAt:0,fetchFailureCount:0,fetchFailureReason:null,fetchMeta:null,isInvalidated:!1,status:n?`success`:`pending`,fetchStatus:`idle`}}var Pv=class extends wv{#e;#t;#n;#r;constructor(e){super(),this.#e=e.client,this.mutationId=e.mutationId,this.#n=e.mutationCache,this.#t=[],this.state=e.state||Fv(),this.setOptions(e.options),this.scheduleGc()}setOptions(e){this.options=e,this.updateGcTime(this.options.gcTime)}get meta(){return this.options.meta}addObserver(e){this.#t.includes(e)||(this.#t.push(e),this.clearGcTimeout(),this.#n.notify({type:`observerAdded`,mutation:this,observer:e}))}removeObserver(e){this.#t=this.#t.filter(t=>t!==e),this.#n.has(this)&&this.scheduleGc(),this.#n.notify({type:`observerRemoved`,mutation:this,observer:e})}optionalRemove(){this.#t.length||(this.state.status===`pending`?this.scheduleGc():this.#n.remove(this))}continue(){return this.#r?.continue()??(this.state.status===`pending`?this.execute(this.state.variables):Promise.resolve())}async execute(e){let t=()=>{this.#i({type:`continue`})},n={client:this.#e,meta:this.options.meta,mutationKey:this.options.mutationKey},r=this.#r=kv({fn:()=>this.options.mutationFn?this.options.mutationFn(e,n):Promise.reject(Error(`No mutationFn found`)),onFail:(e,t)=>{this.#i({type:`failed`,failureCount:e,error:t})},onPause:()=>{this.#i({type:`pause`})},onContinue:t,retry:this.options.retry??0,retryDelay:this.options.retryDelay,networkMode:this.options.networkMode,canRun:()=>this.#n.canRun(this)}),i=this.state.status===`pending`,a=!r.canStart();try{if(i)t();else{this.#i({type:`pending`,variables:e,isPaused:a}),this.#n.config.onMutate&&await this.#n.config.onMutate(e,this,n);let t=await this.options.onMutate?.(e,n);t!==this.state.context&&this.#i({type:`pending`,context:t,variables:e,isPaused:a})}this.state.isPaused&&r.canStart()&&t();let o=await r.start();return await this.#n.config.onSuccess?.(o,e,this.state.context,this,n),await this.options.onSuccess?.(o,e,this.state.context,n),await this.#n.config.onSettled?.(o,null,this.state.variables,this.state.context,this,n),await this.options.onSettled?.(o,null,e,this.state.context,n),this.#i({type:`success`,data:o}),o}catch(t){try{await this.#n.config.onError?.(t,e,this.state.context,this,n)}catch(e){Promise.reject(e)}try{await this.options.onError?.(t,e,this.state.context,n)}catch(e){Promise.reject(e)}try{await this.#n.config.onSettled?.(void 0,t,this.state.variables,this.state.context,this,n)}catch(e){Promise.reject(e)}try{await this.options.onSettled?.(void 0,t,e,this.state.context,n)}catch(e){Promise.reject(e)}throw this.#i({type:`error`,error:t}),t}finally{this.#r===r&&(this.#r=void 0),this.#n.runNext(this)}}#i(e){let t=t=>{switch(e.type){case`failed`:return{...t,failureCount:e.failureCount,failureReason:e.error};case`pause`:return{...t,isPaused:!0};case`continue`:return{...t,isPaused:!1};case`pending`:return{...t,context:e.context,data:void 0,failureCount:0,failureReason:null,error:null,isPaused:e.isPaused,status:`pending`,variables:e.variables,submittedAt:Date.now()};case`success`:return{...t,data:e.data,failureCount:0,failureReason:null,error:null,status:`success`,isPaused:!1};case`error`:return{...t,data:void 0,error:e.error,failureCount:t.failureCount+1,failureReason:e.error,isPaused:!1,status:`error`}}};this.state=t(this.state),Cv.batch(()=>{this.#t.forEach(t=>{t.onMutationUpdate(e)}),this.#n.notify({mutation:this,type:`updated`,action:e})})}};function Fv(){return{context:void 0,data:void 0,error:null,failureCount:0,failureReason:null,isPaused:!1,status:`idle`,variables:void 0,submittedAt:0}}var Iv=class extends B0{#e;#t;#n;constructor(e={}){super(),this.config=e,this.#e=new Set,this.#t=new Map,this.#n=0}build(e,t,n){let r=new Pv({client:e,mutationCache:this,mutationId:++this.#n,options:e.defaultMutationOptions(t),state:n});return this.add(r),r}add(e){this.#e.add(e);let t=Lv(e);if(typeof t==`string`){let n=this.#t.get(t);n?n.push(e):this.#t.set(t,[e])}this.notify({type:`added`,mutation:e})}remove(e){if(this.#e.delete(e)){e.destroy();let t=Lv(e);if(typeof t==`string`){let n=this.#t.get(t);if(n){if(n.length>1){let t=n.indexOf(e);t!==-1&&n.splice(t,1)}else n[0]===e&&this.#t.delete(t)}}}this.notify({type:`removed`,mutation:e})}has(e){return this.#e.has(e)}canRun(e){let t=Lv(e);if(typeof t==`string`){let n=this.#t.get(t)?.find(e=>e.state.status===`pending`);return!n||n===e}return!0}runNext(e){let t=Lv(e);return typeof t==`string`?(this.#t.get(t)?.find(t=>t!==e&&t.state.isPaused))?.continue()??Promise.resolve():Promise.resolve()}clear(){Cv.batch(()=>{let e=this.getAll();this.#e.clear(),this.#t.clear(),e.forEach(e=>e.destroy()),e.forEach(e=>{this.notify({type:`removed`,mutation:e})})})}getAll(){return Array.from(this.#e)}find(e){let t={exact:!0,...e};return this.getAll().find(e=>Q0(t,e))}findAll(e={}){return this.getAll().filter(t=>Q0(e,t))}notify(e){Cv.batch(()=>{this.listeners.forEach(t=>{t(e)})})}resumePausedMutations(){let e=this.getAll().filter(e=>e.state.isPaused);return Cv.batch(()=>Promise.all(e.map(e=>e.continue().catch(K0))))}};function Lv(e){return e.options.scope?.id}var Rv=class extends B0{#e;#t=void 0;#n;#r;constructor(e,t){super(),this.#e=e,this.setOptions(t),this.bindMethods(),this.#i()}bindMethods(){this.mutate=this.mutate.bind(this),this.reset=this.reset.bind(this)}setOptions(e){let t=this.options;this.options=this.#e.defaultMutationOptions(e),iv(this.options,t)||this.#e.getMutationCache().notify({type:`observerOptionsUpdated`,mutation:this.#n,observer:this}),t?.mutationKey&&this.options.mutationKey&&ev(t.mutationKey)!==ev(this.options.mutationKey)?this.reset():this.#n?.state.status===`pending`&&this.#n.setOptions(this.options)}onSubscribe(){this.listeners.size===1&&this.#n&&(this.#n.addObserver(this),this.#i())}onUnsubscribe(){this.hasListeners()||this.#n?.removeObserver(this)}onMutationUpdate(e){this.#i(),this.#a(e)}getCurrentResult(){return this.#t}reset(){this.#n?.removeObserver(this),this.#n=void 0,this.#i(),this.#a()}mutate(e,t){return this.#r=t,this.#n?.removeObserver(this),this.#n=this.#e.getMutationCache().build(this.#e,this.options),this.#n.addObserver(this),this.#n.execute(e)}#i(){let e=this.#n?.state??Fv();this.#t={...e,isPending:e.status===`pending`,isSuccess:e.status===`success`,isError:e.status===`error`,isIdle:e.status===`idle`,mutate:this.mutate,reset:this.reset}}#a(e){Cv.batch(()=>{let t=this.#r;if(t&&this.hasListeners()){let n=this.#t.variables,r=this.#t.context,i={client:this.#e,meta:this.options.meta,mutationKey:this.options.mutationKey};if(e?.type===`success`){try{t.onSuccess?.(e.data,n,r,i)}catch(e){Promise.reject(e)}try{t.onSettled?.(e.data,null,n,r,i)}catch(e){Promise.reject(e)}}else if(e?.type===`error`){try{t.onError?.(e.error,n,r,i)}catch(e){Promise.reject(e)}try{t.onSettled?.(void 0,e.error,n,r,i)}catch(e){Promise.reject(e)}}}this.listeners.forEach(e=>{e(this.#t)})})}},zv=class extends B0{#e;constructor(e={}){super(),this.config=e,this.#e=new Map}build(e,t,n){let r=t.queryKey,i=t.queryHash??$0(r,t),a=this.get(i);return a||(a=new Av({client:e,queryKey:r,queryHash:i,options:e.defaultQueryOptions(t),state:n,defaultOptions:e.getQueryDefaults(r)}),this.add(a)),a}add(e){this.#e.has(e.queryHash)||(this.#e.set(e.queryHash,e),this.notify({type:`added`,query:e}))}remove(e){this.#e.get(e.queryHash)===e&&(e.destroy(),this.#e.delete(e.queryHash),this.notify({type:`removed`,query:e}))}clear(){Cv.batch(()=>{this.getAll().forEach(e=>{this.remove(e)})})}get(e){return this.#e.get(e)}getAll(){return[...this.#e.values()]}find(e){let t={exact:!0,...e};return this.getAll().find(e=>Z0(t,e))}findAll(e={}){let t=this.getAll();return Object.keys(e).length>0?t.filter(t=>Z0(e,t)):t}notify(e){Cv.batch(()=>{this.listeners.forEach(t=>{t(e)})})}onFocus(){Cv.batch(()=>{this.getAll().forEach(e=>{e.onFocus()})})}onOnline(){Cv.batch(()=>{this.getAll().forEach(e=>{e.onOnline()})})}},Bv=class{#e;#t;#n;#r;#i;#a;#o;#s;constructor(e={}){this.#e=e.queryCache||new zv,this.#t=e.mutationCache||new Iv,this.#n=e.defaultOptions||{},this.#r=new Map,this.#i=new Map,this.#a=0}mount(){this.#a++,this.#a===1&&(this.#o=V0.subscribe(async e=>{e&&(await this.resumePausedMutations(),this.#e.onFocus())}),this.#s=Tv.subscribe(async e=>{e&&(await this.resumePausedMutations(),this.#e.onOnline())}))}unmount(){this.#a--,this.#a===0&&(this.#o?.(),this.#o=void 0,this.#s?.(),this.#s=void 0)}isFetching(e){return this.#e.findAll({...e,fetchStatus:`fetching`}).length}isMutating(e){return this.#t.findAll({...e,status:`pending`}).length}getQueryData(e){let t=this.defaultQueryOptions({queryKey:e});return this.#e.get(t.queryHash)?.state.data}ensureQueryData(e){let t=this.defaultQueryOptions(e),n=this.#e.build(this,t),r=n.state.data;return r===void 0?this.fetchQuery(e):(e.revalidateIfStale&&n.isStaleByTime(X0(t.staleTime,n))&&this.prefetchQuery(t),Promise.resolve(r))}getQueriesData(e){return this.#e.findAll(e).map(({queryKey:e,state:t})=>[e,t.data])}setQueryData(e,t,n){let r=this.defaultQueryOptions({queryKey:e}),i=q0(t,this.#e.get(r.queryHash)?.state.data);if(i!==void 0)return this.#e.build(this,r).setData(i,{...n,manual:!0})}setQueriesData(e,t,n){return Cv.batch(()=>this.#e.findAll(e).map(({queryKey:e})=>[e,this.setQueryData(e,t,n)]))}getQueryState(e){let t=this.defaultQueryOptions({queryKey:e});return this.#e.get(t.queryHash)?.state}removeQueries(e){let t=this.#e;Cv.batch(()=>{t.findAll(e).forEach(e=>{t.remove(e)})})}resetQueries(e,t){let n=this.#e;return Cv.batch(()=>{let r=n.findAll(e),i=new Set(r);return r.forEach(e=>{e.reset()}),this.refetchQueries({type:`active`,predicate:e=>i.has(e)},t)})}cancelQueries(e,t={}){let n={revert:!0,...t},r=Cv.batch(()=>this.#e.findAll(e).map(e=>e.cancel(n)));return Promise.all(r).then(K0).catch(K0)}invalidateQueries(e,t={}){return Cv.batch(()=>(this.#e.findAll(e).forEach(e=>{e.invalidate()}),e?.refetchType===`none`?Promise.resolve():this.refetchQueries({...e,type:e?.refetchType??e?.type??`active`},t)))}refetchQueries(e,t={}){let n={...t,cancelRefetch:t.cancelRefetch??!0},r=Cv.batch(()=>this.#e.findAll(e).filter(e=>!e.isDisabled()&&!e.isStatic()).map(e=>{let t=e.fetch(void 0,n),r=e.state.fetchStatus===`paused`;return(!n.throwOnError||r)&&(t=t.catch(K0)),r?Promise.resolve():t}));return Promise.all(r).then(K0)}async query(e){let t=this.defaultQueryOptions(e);t.retry===void 0&&(t.retry=!1);let n=this.#e.build(this,t),r=n.isStaleByTime(X0(t.staleTime,n))?await n.fetch(t):n.state.data,i=t.select;return i?i(r):r}fetchQuery(e){let t=this.defaultQueryOptions(e);t.retry===void 0&&(t.retry=!1);let n=this.#e.build(this,t);return n.isStaleByTime(X0(t.staleTime,n))?n.fetch(t):Promise.resolve(n.state.data)}prefetchQuery(e){return this.fetchQuery(e).then(K0).catch(K0)}infiniteQuery(e){return e._type=`infinite`,this.query(e)}fetchInfiniteQuery(e){return e._type=`infinite`,this.fetchQuery(e)}prefetchInfiniteQuery(e){return this.fetchInfiniteQuery(e).then(K0).catch(K0)}ensureInfiniteQueryData(e){return e._type=`infinite`,this.ensureQueryData(e)}resumePausedMutations(){return Tv.isOnline()?this.#t.resumePausedMutations():Promise.resolve()}getQueryCache(){return this.#e}getMutationCache(){return this.#t}getDefaultOptions(){return this.#n}setDefaultOptions(e){this.#n=e}setQueryDefaults(e,t){this.#r.set(ev(e),{queryKey:e,defaultOptions:t})}getQueryDefaults(e){let t=[...this.#r.values()],n={};return t.forEach(t=>{tv(e,t.queryKey)&&Object.assign(n,t.defaultOptions)}),n}setMutationDefaults(e,t){this.#i.set(ev(e),{mutationKey:e,defaultOptions:t})}getMutationDefaults(e){let t=[...this.#i.values()],n={};return t.forEach(t=>{tv(e,t.mutationKey)&&Object.assign(n,t.defaultOptions)}),n}defaultQueryOptions(e){if(e._defaulted)return e;let t={...this.#n.queries,...this.getQueryDefaults(e.queryKey),...e,_defaulted:!0};return t.queryHash||=$0(t.queryKey,t),t.refetchOnReconnect===void 0&&(t.refetchOnReconnect=t.networkMode!==`always`),t.throwOnError===void 0&&(t.throwOnError=!!t.suspense),!t.networkMode&&t.persister&&(t.networkMode=`offlineFirst`),t.queryFn===dv&&(t.enabled=!1),t}defaultMutationOptions(e){return e?._defaulted?e:{...this.#n.mutations,...e?.mutationKey&&this.getMutationDefaults(e.mutationKey),...e,_defaulted:!0}}clear(){this.#e.clear(),this.#t.clear()}};function Vv(e,t={}){return{...t.mutation,mutationFn:async t=>u1(e,t),mutationKey:[`connect`]}}function Hv(e,t={}){return{...t.mutation,mutationFn:async t=>B1(e,t),mutationKey:[`disconnect`]}}var Uv=o((e=>{var t=Symbol.for(`react.transitional.element`),n=Symbol.for(`react.fragment`);function r(e,n,r){var i=null;if(r!==void 0&&(i=``+r),n.key!==void 0&&(i=``+n.key),`key`in n)for(var a in r={},n)a!==`key`&&(r[a]=n[a]);else r=n;return n=r.ref,{$$typeof:t,type:e,key:i,ref:n===void 0?null:n,props:r}}e.Fragment=n,e.jsx=r,e.jsxs=r})),$=o(((e,t)=>{t.exports=Uv()}))(),Wv=Q.createContext(void 0),Gv=e=>{let t=Q.useContext(Wv);if(e)return e;if(!t)throw Error(`No QueryClient set, use QueryClientProvider to set one`);return t},Kv=({client:e,children:t})=>(Q.useEffect(()=>(e.mount(),()=>{e.unmount()}),[e]),(0,$.jsx)(Wv.Provider,{value:e,children:t}));function qv(e,t){let n=Gv(t),[r]=Q.useState(()=>new Rv(n,e));Q.useEffect(()=>{r.setOptions(e)},[r,e]);let i=Q.useSyncExternalStore(Q.useCallback(e=>r.subscribe(Cv.batchCalls(e)),[r]),()=>r.getCurrentResult(),()=>r.getCurrentResult()),a=Q.useCallback((...e)=>{r.mutate(e[0],e[1]).catch(K0)},[r]);if(i.error&&pv(r.options.throwOnError,[i.error]))throw i.error;return{...i,mutate:a,mutateAsync:i.mutate}}function Jv(e={}){let t=e.config??(0,Q.useContext)(P0);if(!t)throw new z0;return t}var Yv=o((e=>{var t=d();function n(e,t){return e===t&&(e!==0||1/e==1/t)||e!==e&&t!==t}var r=typeof Object.is==`function`?Object.is:n,i=t.useState,a=t.useEffect,o=t.useLayoutEffect,s=t.useDebugValue;function c(e,t){var n=t(),r=i({inst:{value:n,getSnapshot:t}}),c=r[0].inst,u=r[1];return o(function(){c.value=n,c.getSnapshot=t,l(c)&&u({inst:c})},[e,n,t]),a(function(){return l(c)&&u({inst:c}),e(function(){l(c)&&u({inst:c})})},[e]),s(n),n}function l(e){var t=e.getSnapshot;e=e.value;try{var n=t();return!r(e,n)}catch{return!0}}function u(e,t){return t()}var f=typeof window>`u`||window.document===void 0||window.document.createElement===void 0?u:c;e.useSyncExternalStore=t.useSyncExternalStore===void 0?f:t.useSyncExternalStore})),Xv=o(((e,t)=>{t.exports=Yv()})),Zv=o((e=>{var t=d(),n=Xv();function r(e,t){return e===t&&(e!==0||1/e==1/t)||e!==e&&t!==t}var i=typeof Object.is==`function`?Object.is:r,a=n.useSyncExternalStore,o=t.useRef,s=t.useEffect,c=t.useMemo,l=t.useDebugValue;e.useSyncExternalStoreWithSelector=function(e,t,n,r,u){var d=o(null);if(d.current===null){var f={hasValue:!1,value:null};d.current=f}else f=d.current;d=c(function(){function e(e){if(!a){if(a=!0,o=e,e=r(e),u!==void 0&&f.hasValue){var t=f.value;if(u(t,e))return s=t}return s=e}if(t=s,i(o,e))return t;var n=r(e);return u!==void 0&&u(t,n)?(o=e,t):(o=e,s=n)}var a=!1,o,s,c=n===void 0?null:n;return[function(){return e(t())},c===null?void 0:function(){return e(c())}]},[t,n,r,u]);var p=a(e,d[0],d[1]);return s(function(){f.hasValue=!0,f.value=p},[p]),l(p),p}})),Qv=o(((e,t)=>{t.exports=Zv()}))(),$v=e=>typeof e==`object`&&!Array.isArray(e);function ey(e,t,n=t,r=V1){let i=(0,Q.useRef)([]),a=(0,Qv.useSyncExternalStoreWithSelector)(e,t,n,e=>e,(e,t)=>{if($v(e)&&$v(t)&&i.current.length){for(let n of i.current)if(!r(e[n],t[n]))return!1;return!0}return r(e,t)});return(0,Q.useMemo)(()=>{if($v(a)){let e={...a},t={};for(let[n,r]of Object.entries(e))t={...t,[n]:{configurable:!1,enumerable:!0,get:()=>(i.current.includes(n)||i.current.push(n),r)}};return Object.defineProperties(e,t),e}return a},[a])}function ty(e={}){let t=Jv(e);return ey(e=>$1(t,{onChange:e}),()=>U1(t))}function ny(e={}){let t=Jv(e);return(0,Q.useSyncExternalStore)(e=>t0(t,{onChange:e}),()=>q1(t),()=>q1(t))}function ry(e={}){let t=Jv(e),n=qv(Vv(t,e));return(0,Q.useEffect)(()=>t.subscribe(({status:e})=>e,(e,t)=>{t===`connected`&&e===`disconnected`&&n.reset()}),[t,n.reset]),{...n,connect:n.mutate,connectAsync:n.mutateAsync,connectors:ny({config:t})}}function iy(e={}){let t=Jv(e);return(0,Q.useSyncExternalStore)(e=>e0(t,{onChange:e}),()=>G1(t),()=>G1(t))}function ay(e={}){let t=Jv(e),n=qv(Hv(t,e));return{...n,connectors:iy({config:t}).map(e=>e.connector),disconnect:n.mutate,disconnectAsync:n.mutateAsync}}function oy(e={}){let t=Jv(e);return(0,Qv.useSyncExternalStoreWithSelector)(e=>n0(t,{onChange:e}),()=>J1(t,e),()=>J1(t,e),e=>e,(e,t)=>e?.uid===t?.uid)}var sy=$d({id:1,name:`Ethereum`,nativeCurrency:{name:`Ether`,symbol:`ETH`,decimals:18},blockTime:12e3,rpcUrls:{default:{http:[`https://ethereum.reth.rs/rpc`]}},blockExplorers:{default:{name:`Etherscan`,url:`https://etherscan.io`,apiUrl:`https://api.etherscan.io/api`}},contracts:{ensUniversalResolver:{address:`0xeeeeeeee14d718c2b47d9923deab1335e144eeee`,blockCreated:23085558},multicall3:{address:`0xca11bde05977b3631167028862be2a173976ca11`,blockCreated:0xdb04c1}}});cy.type=`coinbaseWallet`;function cy(e={}){let t,n,r,i;return r0(a=>({id:`coinbaseWalletSDK`,name:`Coinbase Wallet`,rdns:`com.coinbase.wallet`,type:cy.type,async connect({chainId:e,withCapabilities:t,...a}={}){try{let o=await this.getProvider(),s=(await o.request({method:`eth_requestAccounts`,params:`instantOnboarding`in a&&a.instantOnboarding?[{onboarding:`instant`}]:[]})).map(e=>pn(e));n||(n=this.onAccountsChanged.bind(this),o.on(`accountsChanged`,n)),r||(r=this.onChainChanged.bind(this),o.on(`chainChanged`,r)),i||(i=this.onDisconnect.bind(this),o.on(`disconnect`,i));let c=await this.getChainId();return e&&c!==e&&(c=(await this.switchChain({chainId:e}).catch(e=>{if(e.code===so.code)throw e;return{id:c}}))?.id??c),{accounts:t?s.map(e=>({address:e,capabilities:{}})):s,chainId:c}}catch(e){throw/(user closed modal|accounts received is empty|user denied account|request rejected)/i.test(e.message)?new so(e):e}},async disconnect(){let e=await this.getProvider();n&&=(e.removeListener(`accountsChanged`,n),void 0),r&&=(e.removeListener(`chainChanged`,r),void 0),i&&=(e.removeListener(`disconnect`,i),void 0),e.disconnect(),e.close?.()},async getAccounts(){return(await(await this.getProvider()).request({method:`eth_accounts`})).map(e=>pn(e))},async getChainId(){let e=await(await this.getProvider()).request({method:`eth_chainId`});return Number(e)},async getProvider(){if(!t)try{let{createCoinbaseWalletSDK:n}=await Kc(async()=>{let{createCoinbaseWalletSDK:e}=await import(`./dist-1TmHU-Zl.js`);return{createCoinbaseWalletSDK:e}},[],import.meta.url);t=n({...e,appChainIds:a.chains.map(e=>e.id),preference:{options:`all`,...e.preference??{}}}).getProvider()}catch(e){throw e}return t},async isAuthorized(){try{return!!(await this.getAccounts()).length}catch{return!1}},async switchChain({addEthereumChainParameter:e,chainId:t}){let n=a.chains.find(e=>e.id===t);if(!n)throw new po(new i1);let r=await this.getProvider();try{return await r.request({method:`wallet_switchEthereumChain`,params:[{chainId:N(n.id)}]}),n}catch(i){if(i.code===4902)try{let i;i=e?.blockExplorerUrls?e.blockExplorerUrls:n.blockExplorers?.default.url?[n.blockExplorers?.default.url]:[];let a;a=e?.rpcUrls?.length?e.rpcUrls:[n.rpcUrls.default?.http[0]??``];let o={blockExplorerUrls:i,chainId:N(t),chainName:e?.chainName??n.name,iconUrls:e?.iconUrls,nativeCurrency:e?.nativeCurrency??n.nativeCurrency,rpcUrls:a};return await r.request({method:`wallet_addEthereumChain`,params:[o]}),n}catch(e){throw new so(e)}throw new po(i)}},onAccountsChanged(e){e.length===0?this.onDisconnect():a.emitter.emit(`change`,{accounts:e.map(e=>pn(e))})},onChainChanged(e){let t=Number(e);a.emitter.emit(`change`,{chainId:t})},async onDisconnect(e){a.emitter.emit(`disconnect`);let t=await this.getProvider();n&&=(t.removeListener(`accountsChanged`,n),void 0),r&&=(t.removeListener(`chainChanged`,r),void 0),i&&=(t.removeListener(`disconnect`,i),void 0)}}))}var ly=_(),uy=`changeme`,dy=26547643n,fy=`0xa43e6F75ee006411F79Ac1C84120606C2330DE82`,py=`0x6a6f622e6f70656e406a6f622d31000000000000000000000000000000000000`,my=`0x6a6f622e636f6e74696e7565406a6f622d310000000000000000000000000000`,hy=`https://api.imd.fun/jobs/`,gy=`https://imd-ipfs.xyz/ipfs/`,_y=`made-by-chat.identitymd.eth`,vy=`0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e`,yy=`https://mainnet.gateway.tenderly.co`,by=`https://explorer.imd.fun/jobs/`,xy=`04b0df4c-a8da-430a-94d0-8fdc0d8f9bcd`,Sy=`https://opensea.io/assets/ethereum/`,Cy=[{type:`function`,name:`priceOf`,stateMutability:`view`,inputs:[{name:`action`,type:`bytes32`},{name:`asset`,type:`address`}],outputs:[{name:`amount`,type:`uint256`}]}],wy=[{type:`function`,name:`balanceOf`,stateMutability:`view`,inputs:[{name:`a`,type:`address`}],outputs:[{type:`uint256`}]},{type:`function`,name:`allowance`,stateMutability:`view`,inputs:[{name:`o`,type:`address`},{name:`s`,type:`address`}],outputs:[{type:`uint256`}]},{type:`function`,name:`approve`,stateMutability:`nonpayable`,inputs:[{name:`s`,type:`address`},{name:`v`,type:`uint256`}],outputs:[{type:`bool`}]},{type:`event`,name:`Approval`,inputs:[{name:`owner`,type:`address`,indexed:!0},{name:`spender`,type:`address`,indexed:!0},{name:`value`,type:`uint256`,indexed:!1}]}],Ty=[{type:`function`,name:`contenthash`,stateMutability:`view`,inputs:[{name:`node`,type:`bytes32`}],outputs:[{type:`bytes`}]}],Ey=[{type:`function`,name:`resolver`,stateMutability:`view`,inputs:[{name:`node`,type:`bytes32`}],outputs:[{type:`address`}]}];async function Dy(e=`./`){let t=await fetch(`${e}imd-deployment.json`,{cache:`no-cache`});if(!t.ok)throw Error(`imd-deployment.json answered ${t.status}`);let n=await t.json(),r=n.contracts.find(e=>e.name===`Changeme`);if(!r)throw Error(`imd-deployment.json has no Changeme contract`);if(/^(https?:|\/|.*\.\.)/.test(r.abiPath))throw Error(`abiPath must be relative to the site`);let i=await fetch(`${e}${r.abiPath}`);if(!i.ok)throw Error(`${r.abiPath} answered ${i.status}`);let a=await i.json(),o=n.network;if(o.chainId!==n.chainId)throw Error(`network block and chainId disagree`);let s=[o.rpcUrls[0],yy,...o.rpcUrls.slice(1)].filter((e,t,n)=>e&&n.indexOf(e)===t),c=$d({id:n.chainId,name:o.name,nativeCurrency:o.nativeCurrency,rpcUrls:{default:{http:s}},blockExplorers:{default:{name:`explorer`,url:o.explorer}},testnet:o.testnet,...n.chainId===1?{contracts:sy.contracts}:{}}),l=n.walletAddChain??{chainId:`0x${n.chainId.toString(16)}`,chainName:o.name,rpcUrls:o.rpcUrls,nativeCurrency:o.nativeCurrency,blockExplorerUrls:[o.explorer]};return{manifest:n,chain:c,changeme:{address:r.address,abi:a,abiHash:r.abiHash},imd:o.pairToken,network:o,walletAddChain:l,readRpcs:s}}function Oy(e){return A0({chains:[e.chain],multiInjectedProviderDiscovery:!0,connectors:[i0(),cy({appName:uy})],transports:{[e.chain.id]:M0(e.readRpcs.map(e=>R1(e,{batch:!0})))}})}var ky=10n**17n,Ay=/^[a-z0-9 .,!?'\-:;()"]*$/;function jy(e){if(e.length===0)return{ok:!1,message:``};if(e.length>140)return{ok:!1,message:`${e.length-140} characters too long`};if(!Ay.test(e)){let t=[...e].find(e=>!Ay.test(e));return{ok:!1,message:/[A-Z]/.test(t??``)?`use lowercase letters`:`“${t}” is not allowed; use a-z, 0-9 and . , ! ? ' - : ; ( ) "`}}return/[a-z0-9]/.test(e)?{ok:!0,message:``}:{ok:!1,message:`add at least one letter or number`}}var My=function(e){return e[e.Open=0]=`Open`,e[e.Sent=1]=`Sent`,e[e.Built=2]=`Built`,e[e.Skipped=3]=`Skipped`,e}({});function Ny(e,t,n,r){let i=e=>e&&e>0n?e:null;if(e===0)return i(n);if(e===3&&t===0n){let e=i(n),t=i(r);return e&&t?e>t?e:t:null}return i(r)}function Py(e,t=18){let[n,r=``]=uh(e,t).split(`.`),i=r.slice(0,4).replace(/0+$/,``);return!i&&e>0n&&n===`0`?`<0.0001`:i?`${n}.${i}`:n}function Fy(e){return e<=0n?0n:(e+ky-1n)/ky}var Iy=`abcdefghijklmnopqrstuvwxyz234567`;function Ly(e){let t=0,n=0,r=``;for(let i of e)for(n=n<<8|i,t+=8;t>=5;)r+=Iy[n>>>t-5&31],t-=5;return t>0&&(r+=Iy[n<<5-t&31]),r}var Ry=`123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz`;function zy(e){let t=0n;for(let n of e)t=t*256n+BigInt(n);let n=``;for(;t>0n;)n=Ry[Number(t%58n)]+n,t/=58n;for(let t of e)if(t===0)n=`1`+n;else break;return n}function By(e){let t=e.replace(/^0x/,``),n=new Uint8Array(t.length/2);for(let e=0;e<n.length;e++)n[e]=parseInt(t.slice(e*2,e*2+2),16);return n}function Vy(e){if(!e||e===`0x`)return null;let t=By(e);if(t.length<4||t[0]!==227||t[1]!==1)return null;let n=t.slice(2);return n[0]===18&&n[1]===32?zy(n):n[0]===1?`b`+Ly(n):null}function Hy(e){return typeof e==`string`&&/^(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{20,120})$/.test(e)?e:null}function Uy(e){return Hy(e?.site?.cid)??Hy(e?.publication?.cid)??Hy(e?.result?.site?.cid)??null}function Wy(e){let t=e?.project?.head,n=typeof t==`string`?t:typeof t?.id==`string`?t.id:typeof t?.jobId==`string`?t.jobId:null;return n&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(n)?n:null}var Gy=(e,t)=>e>0n&&t>=e+86400n;function Ky(e,t){let n=[],r=e.head.mode===0||e.head.mode===1,i=e.rounds.find(t=>t.id===e.nextRound),a=i&&i.state===0&&i.id<e.openRound,o=i?i.wishes.filter(e=>!e.cancelled):[],s=i&&i.wishes.length?i.wishes[i.wishes.length-1].refundableAt:0n;i&&i.state===0&&i.wishes.length>0&&o.length===0?n.push({kind:`dispatch`,reason:`retire a batch whose wishes were all cancelled`}):i&&a&&e.activeAttempt===0n&&r&&e.price&&(i.available>=e.price?n.push({kind:`dispatch`,reason:`batch ${i.id} is paid for and waiting`}):(n.push({kind:`fundShortfall`,roundId:i.id,shortfall:e.price-i.available,retireAt:s}),e.now>=s&&n.push({kind:`retire`,roundId:i.id,retireAt:s})));for(let t of e.versions)t.jobId||n.push({kind:`prove`,attemptId:t.attemptId,v:t.v,resultHash:t.resultHash});let c=e.activeAttempt?e.attempts[e.activeAttempt.toString()]:void 0,l=c&&[1,3,4].includes(c.status)&&Gy(c.sentAt,e.now),u=e.recoveringRound&&e.newestCandidate?e.attempts[e.newestCandidate.toString()]:void 0;if(l?n.push({kind:`skip`,reason:`build ${c.id} was sent over a day ago and has not succeeded`}):u&&Gy(u.sentAt,e.now)&&n.push({kind:`skip`,reason:`the newest recovery build was sent over a day ago`}),e.price&&e.head.mode!==2&&(l?n.push({kind:`retry`,needsParent:!1,reason:`pay one new build of the stuck batch`}):e.head.mode===3&&(e.activeAttempt===0n||l)&&n.push({kind:`retry`,needsParent:e.versionCount>0n,reason:`the head is unknown; pay one build from the project's newest job`})),t){let r=t.toLowerCase();for(let t of e.rounds)for(let i of t.wishes)i.contributor.toLowerCase()===r&&i.remaining>0n&&e.now>=i.refundableAt&&n.push({kind:`refund`,tokenId:i.tokenId,amount:i.remaining})}return n}function qy(e){return`${e.slice(0,6)}…${e.slice(-4)}`}function Jy(e,t){let n=Number(e-t);if(n<=0)return`now`;let r=Math.floor(n/3600),i=Math.ceil(n%3600/60);return r?`in ${r}h ${i}m`:`in ${i}m`}function Yy(e){let t=e?.rounds.find(t=>t.id===e.openRound);if(!e||!t)return{text:`reading the contract…`,pct:0};let n=t.available;if(!e.price)return{text:`batch ${t.id} · ${Py(n)} imd · price unavailable`,pct:0};let r=e.price>n?e.price-n:0n,i=Math.min(100,Number(n*1000n/e.price)/10),a=Fy(r),o=r===0n?`full, goes out next`:`${a} ${a===1n?`wish`:`wishes`} to go`;return{text:`batch ${t.id} · ${Py(n)} of ${Py(e.price)} imd · ${o}`,pct:i}}function Xy(e,t){let n=e.wishes.filter(e=>!e.cancelled).length,r=`${n} ${n===1?`wish`:`wishes`}`;if(e.state===2){let n=t.versions.find(t=>t.v===e.version);return{text:`version ${e.version} built · ${r}`,jobId:n?.jobId||void 0,tone:`ok`}}if(e.state===3)return{text:e.attemptCount===0?`batch ${e.id} retired before it was sent · its imd stays refundable`:`batch ${e.id} was skipped · it did not build`,tone:`bad`};if(e.state===1){let n=t.attempts[e.lastAttempt.toString()];return n&&n.status===3?{text:`batch ${e.id} failed · the swarm refused a wish · its imd is spent`,tone:`bad`}:n&&(n.status===4||n.status===5)?{text:`batch ${e.id} failed · the build did not come back`,tone:`bad`}:{text:`batch ${e.id} · sent · building`,tone:`wait`}}return e.id<t.openRound?{text:`batch ${e.id} · full · waiting to be sent`,tone:`wait`}:{text:`batch ${e.id} · waiting`,tone:`wait`}}function Zy(e,t){return e.cancelled&&e.remaining===0n?{text:`refunded`}:t?t.state===2?e.cancelled?{text:`left out of the build · refundable`}:{text:`built into version ${t.version}`,version:t.version}:t.state===3?{text:e.remaining>0n?`batch ${t.id} skipped · refundable`:`batch ${t.id} skipped`}:t.state===1?{text:`sent in batch ${t.id} · building`}:{text:`waiting in batch ${t.id}`}:{text:`in batch ${e.roundId}`}}function Qy(e,t){return e.remaining>0n&&t>=e.refundableAt}function $y(e){if(!e)return{image:null,color:null};try{let t;if(e.startsWith(`data:application/json;base64,`))t=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(e.slice(29)),e=>e.charCodeAt(0))));else if(e.startsWith(`data:application/json,`))t=JSON.parse(decodeURIComponent(e.slice(22)));else return{image:null,color:null};return{image:typeof t.image==`string`&&/^(data:image\/(svg\+xml|png|gif|webp)[;,]|https:\/\/)/.test(t.image)?t.image:null,color:typeof t.background_color==`string`&&/^[0-9a-fA-F]{6}$/.test(t.background_color)?`#${t.background_color}`:null}}catch{return{image:null,color:null}}}var e2=40n;async function t2(e,t){let n={address:t.changeme.address,abi:t.changeme.abi},r=(t,r=[])=>e.readContract({...n,functionName:t,args:r}),i=n=>e.readContract({address:fy,abi:Cy,functionName:`priceOf`,args:[n,t.imd.address]}).catch(()=>null),[a,o,s,c,l,u,d,f,p,m,h]=await Promise.all([e.getBlock(),r(`openRound`),r(`nextRound`),r(`versionCount`),r(`activeAttempt`),r(`recoveringRound`),r(`newestCandidate`),r(`headAttempt`),r(`head`),i(py),i(my)]),g={mode:Number(p[0]),parentJobId:p[1]},_=o>e2?o-e2+1n:1n,v=[];for(let e=o;e>=_;e--)v.push(e);let y=await Promise.all(v.map(async e=>{let[t,n,i]=await Promise.all([r(`round`,[e]),r(`availableFunding`,[e]),r(`roundWishes`,[e])]),a=await Promise.all(i[0].map(async(t,n)=>{let[a,o]=await Promise.all([r(`creditOf`,[t]),r(`receiptOf`,[t])]);return{tokenId:t,wish:i[1][n],remaining:a[0],refundableAt:a[1],cancelled:a[2],contributor:o.contributor,paid:BigInt(o.paid),roundId:e}}));return{id:e,state:Number(t.state),wishCount:Number(t.wishCount),attemptCount:Number(t.attemptCount),lastAttempt:BigInt(t.lastAttempt),version:BigInt(t.version),contributed:BigInt(t.contributed),available:n,wishes:a}})),b=[],x=[];for(let e=1n;e<=c;e++)x.push(e);for(let[e,t]of(await Promise.all(x.map(e=>r(`version`,[e])))).entries())b.push({v:x[e],roundId:t[0],attemptId:t[1],resultHash:t[3],jobId:t[4]});let S={},C=[...new Set([l,d,f,...y.filter(e=>e.state===1).map(e=>e.lastAttempt)].filter(e=>e>0n))];return await Promise.all(C.map(async e=>{let t=await r(`attempt`,[e]);S[e.toString()]={id:e,round:BigInt(t.round),status:Number(t.status),sentAt:BigInt(t.sentAt),settledAt:BigInt(t.settledAt),resultHash:t.resultHash,jobId:t.jobId,parentJobId:t.parentJobId}})),{now:a.timestamp,openRound:o,nextRound:s,versionCount:c,activeAttempt:l,recoveringRound:u,newestCandidate:d,headAttempt:f,head:g,prices:{open:m,cont:h},price:Ny(g.mode,c,m,h),rounds:y,versions:b,attempts:S}}async function n2(e){let t=Ha(_y),n=await e.readContract({address:vy,abi:Ey,functionName:`resolver`,args:[t]});return/^0x0+$/.test(n)?null:Vy(await e.readContract({address:n,abi:Ty,functionName:`contenthash`,args:[t]}).catch(()=>null))}async function r2(e){if(!/^[0-9a-f-]{36}$/.test(e))throw Error(`not a job id`);let t=await fetch(`${hy}${e}`,{headers:{accept:`application/json`}});if(!t.ok)throw Error(`job api answered ${t.status}`);return t.json()}var i2=async e=>Uy(await r2(e)),a2=async e=>Wy(await r2(e));async function o2(e,t,n){let r=pi(`event RoundBuilt(uint256 indexed round, uint256 indexed attemptId, uint256 indexed version, bytes32 requestId, bytes32 resultHash, string uri, uint256 uriLength)`),i=await e.getLogs({address:t.changeme.address,event:r,args:{version:n},fromBlock:dy,toBlock:`latest`}),a=i[i.length-1];return a?{uri:a.args.uri??``,complete:BigInt((a.args.uri??``).length)>=(a.args.uriLength??0n)}:null}async function s2(e,t){if(!/^https:\/\//.test(e))throw Error(`the result uri is not an https url`);let n=await fetch(e);if(!n.ok)throw Error(`result document answered ${n.status}`);let r=new Uint8Array(await n.arrayBuffer()),i=`0x`+Array.from(r,e=>e.toString(16).padStart(2,`0`)).join(``),a=on(i);return{bytes:i,ok:a.toLowerCase()===t.toLowerCase(),hash:a}}var c2=pi(`event ReceiptMinted(uint256 indexed tokenId, address indexed contributor, uint256 indexed round, uint256 paid, string wish)`);async function l2(e,t,n){let r=await e.getBlockNumber(),i={},a=50000n;for(let o=n;o<=r;o+=a){let n=o+a-1n>r?r:o+a-1n,s=await e.getLogs({address:t.changeme.address,event:c2,fromBlock:o,toBlock:n});for(let e of s)e.args.tokenId!==void 0&&(i[e.args.tokenId.toString()]=e.transactionHash)}return{txs:i,next:r+1n}}async function u2(e,t){let n={};return await Promise.all(t.map(async t=>{try{n[t.toLowerCase()]=await e.getEnsName({address:t})??null}catch{n[t.toLowerCase()]=null}})),n}function d2(e,t,n){return e.readContract({address:t.changeme.address,abi:t.changeme.abi,functionName:`tokenURI`,args:[n]}).catch(()=>null)}function f2(e){let t=[],n=[];for(let r of e){let e=r.args;switch(r.eventName){case`ReceiptMinted`:n.push(e.tokenId),t.push(`change #${e.tokenId} minted for your wish (${Py(e.paid)} imd, batch ${e.round}).`);break;case`RoundSent`:t.push(`batch ${e.round} went to the swarm as build ${e.attemptId} for ${Py(e.price)} imd.`);break;case`ShortfallFunded`:t.push(`you paid ${Py(e.amount)} imd to complete batch ${e.round}.`);break;case`RoundSkipped`:t.push(e.attemptId===0n?`batch ${e.round} was retired; its credit stays refundable.`:`batch ${e.round} was skipped.`);break;case`JobProven`:t.push(`version ${e.version} is proven: job ${e.jobId}.`);break;case`ContributionRefunded`:t.push(`${Py(e.amount)} imd went back to you for change #${e.tokenId}${e.cancelled?`; that wish is now cancelled`:``}.`);break;case`WishOmitted`:t.push(`change #${e.tokenId} was left out of batch ${e.round}.`);break;case`RoundBuilt`:t.push(`batch ${e.round} was built as version ${e.version}.`);break;case`AttemptFailed`:t.push(`build ${e.attemptId} failed (status ${e.status}).`)}}return t.length||t.push(`the transaction confirmed, but the contract recorded no change.`),{lines:t,tokenIds:n}}function p2(e){let t=e?.shortMessage??e?.message??String(e);if(/user (rejected|denied)|rejected the request|denied transaction/i.test(t)||e?.code===4001)return`you declined in your wallet. nothing was sent.`;let n=e?.cause?.data?.errorName??e?.data?.errorName;return n?{BatchChanged:`the batch changed while you were deciding. check the new numbers and send again.`,PriceAboveMax:`the live price rose above what you approved. check it and send again.`,PriceUnavailable:`the build price is unavailable right now, so nothing can be sent.`,AmountBelowMinimum:`send at least 0.1 imd.`,InvalidWishByte:`your wish has a character the contract refuses.`,RefundNotReady:`this credit can be refunded a day after it was sent.`,NotRecoverableYet:`a build can be retried or skipped a full day after it was sent.`,ShortfallUnavailable:`this batch no longer needs a shortfall payment.`,ResultHashMismatch:`the result document does not match its committed hash.`}[n]??`the contract refused: ${n}.`:t.split(`
-`)[0].toLowerCase()}async function m2(e,t,n,r,i,a={}){if(i.approve&&await e.readContract({address:n.imd,abi:wy,functionName:`allowance`,args:[r,n.changeme.address]})<i.approve){a.step?.(`approve exactly ${Py(i.approve)} imd in your wallet.`);let{request:o}=await e.simulateContract({account:r,address:n.imd,abi:wy,functionName:`approve`,args:[n.changeme.address,i.approve]}),s=await t.writeContract(o);a.step?.(`approval sent. waiting for its block…`);let c=await e.waitForTransactionReceipt({hash:s}),l=await e.readContract({address:n.imd,abi:wy,functionName:`allowance`,args:[r,n.changeme.address]});if(c.status!==`success`||l<i.approve)throw Error(`the approval did not take effect, so nothing else was sent.`)}a.step?.(`checking it with the contract…`);let{request:o}=await e.simulateContract({account:r,address:n.changeme.address,abi:n.changeme.abi,functionName:i.functionName,args:i.args});a.step?.(`confirm in your wallet.`);let s=await t.writeContract(o);a.signed?.(s);let c=await e.waitForTransactionReceipt({hash:s});if(c.status!==`success`)throw Error(`the transaction reverted on chain; nothing changed.`);let l=c.logs.filter(e=>String(e.address).toLowerCase()===n.changeme.address.toLowerCase());return{hash:s,events:kd({abi:n.changeme.abi,logs:l})}}var h2=`changeme:sound`,g2=!0,_2=!1,v2=null;function y2(){try{let e=localStorage.getItem(h2);return e===null?g2:e!==`off`}catch{return g2}}function b2(e){g2=e;try{localStorage.setItem(h2,e?`on`:`off`)}catch{}}function x2(){_2=!0}var S2={mine:{from:740,to:380,peak:.05},other:{from:520,to:300,peak:.025}};function C2(e){if(!_2||!y2())return!1;try{let t=window.AudioContext??window.webkitAudioContext;if(!t)return!1;v2??=new t,v2.state===`suspended`&&v2.resume();let n=S2[e],r=v2.currentTime,i=v2.createOscillator(),a=v2.createGain();return i.type=`sine`,i.frequency.setValueAtTime(n.from,r),i.frequency.exponentialRampToValueAtTime(n.to,r+.09),a.gain.setValueAtTime(1e-4,r),a.gain.exponentialRampToValueAtTime(n.peak,r+.008),a.gain.exponentialRampToValueAtTime(1e-4,r+.12),i.connect(a).connect(v2.destination),i.start(r),i.stop(r+.14),!0}catch{return!1}}var w2={metamask:`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28"><path fill="#fff" d="M0 0h28v28H0z"/><g clip-path="url(#a)"><path fill="#ff5c16" d="m24.024 23.824-4.846-1.434-3.655 2.172-2.55-.001-3.656-2.171-4.844 1.434L3 18.88l1.473-5.488L3 8.751 4.473 3l7.569 4.496h4.413L24.024 3l1.473 5.751-1.473 4.64 1.473 5.488z"/><path fill="#ff5c16" d="m4.474 3 7.57 4.499-.302 3.087zm4.844 15.881 3.33 2.522-3.33.987zm3.064-4.17-.64-4.123-4.097 2.804h-.002v.001l.013 2.886 1.661-1.567zM24.024 3l-7.57 4.499.3 3.087zM19.18 18.881l-3.33 2.522 3.33.987zm1.674-5.488v-.002zl-4.097-2.804-.64 4.124h3.064l1.662 1.567z"/><path fill="#e34807" d="m9.317 22.39-4.844 1.434L3 18.881h6.317zm3.064-7.68.925 5.962-1.282-3.315-4.37-1.078 1.662-1.568zm6.799 7.68 4.844 1.434 1.473-4.943H19.18zm-3.064-7.68-.925 5.962 1.282-3.315 4.37-1.078-1.663-1.568z"/><path fill="#ff8d5d" d="m3 18.88 1.473-5.489h3.169l.012 2.887 4.37 1.078 1.282 3.314-.659.73-3.33-2.522H3zm22.497 0-1.473-5.489h-3.17l-.01 2.887-4.371 1.078-1.282 3.314.659.73 3.33-2.522h6.317zM16.455 7.495h-4.413l-.3 3.087 1.565 10.084h1.884l1.565-10.084z"/><path fill="#661800" d="M4.473 3 3 8.751l1.473 4.64h3.169l4.1-2.805zm6.992 12.908H10.03l-.781.761 2.776.685-.56-1.447M24.024 3l1.473 5.751-1.473 4.64h-3.17l-4.098-2.805zm-6.99 12.908h1.437l.782.762-2.78.686.56-1.45zm-1.512 6.687.328-1.193-.66-.73h-1.885l-.659.73.327 1.192"/><path fill="#c0c4cd" d="M15.522 22.594v1.969h-2.548v-1.969z"/><path fill="#e7ebf6" d="m9.318 22.388 3.658 2.174v-1.969l-.328-1.192zm9.862 0-3.658 2.174v-1.969l.328-1.192z"/></g><defs><clipPath id="a"><path fill="#fff" d="M3 3h22.5v21.563H3z"/></clipPath></defs></svg>`,rabby:`<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 28 28"><g clip-path="url(#a)"><path fill="#8697FF" d="M28 0H0v28h28V0Z"/><path fill="url(#b)" d="M22.54 15.078c.677-1.514-2.673-5.744-5.874-7.506-2.017-1.365-4.12-1.178-4.545-.579-.935 1.316 3.094 2.43 5.788 3.731-.58.252-1.125.703-1.446 1.28-1.004-1.096-3.209-2.04-5.796-1.28-1.743.513-3.191 1.721-3.751 3.546a1.097 1.097 0 1 0-.445 2.1c.112 0 .463-.075.463-.075l5.612.041c-2.244 3.56-4.018 4.081-4.018 4.698s1.697.45 2.335.22c3.05-1.1 6.327-4.531 6.89-5.519 2.36.295 4.345.33 4.786-.657Z"/><path fill="url(#c)" fill-rule="evenodd" d="m17.885 10.713.025.01c.125-.049.105-.233.07-.378-.078-.333-1.438-1.676-2.715-2.277-1.743-.82-3.025-.777-3.212-.398.356.726 1.998 1.408 3.714 2.12.723.3 1.46.606 2.118.923Z" clip-rule="evenodd"/><path fill="url(#d)" fill-rule="evenodd" d="M15.701 18.036a10.296 10.296 0 0 0-1.2-.37c.482-.862.583-2.138.128-2.945-.639-1.133-1.44-1.736-3.304-1.736-1.024 0-3.783.346-3.832 2.648-.005.242 0 .464.017.667l5.036.037a17.264 17.264 0 0 1-1.871 2.483c.669.172 1.221.316 1.728.448.48.125.92.24 1.38.357a21.003 21.003 0 0 0 1.918-1.59Z" clip-rule="evenodd"/><path fill="url(#e)" d="M6.848 16.063c.206 1.75 1.2 2.435 3.232 2.638 2.032.203 3.197.067 4.749.208 1.296.118 2.453.778 2.882.55.386-.205.17-.947-.347-1.423-.67-.617-1.597-1.046-3.229-1.199.325-.89.234-2.138-.27-2.817-.731-.982-2.079-1.426-3.785-1.232-1.782.202-3.49 1.08-3.232 3.275Z"/></g><defs><linearGradient id="b" x1="10.464" x2="22.394" y1="13.737" y2="17.12" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="c" x1="20.386" x2="11.779" y1="13.509" y2="4.879" gradientUnits="userSpaceOnUse"><stop stop-color="#7258DC"/><stop offset="1" stop-color="#797DEA" stop-opacity="0"/></linearGradient><linearGradient id="d" x1="15.94" x2="7.673" y1="18.337" y2="13.584" gradientUnits="userSpaceOnUse"><stop stop-color="#7461EA"/><stop offset="1" stop-color="#BFC2FF" stop-opacity="0"/></linearGradient><linearGradient id="e" x1="11.177" x2="16.765" y1="13.648" y2="20.749" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".984" stop-color="#D5CEFF"/></linearGradient><clipPath id="a"><path fill="#fff" d="M0 0h28v28H0z"/></clipPath></defs></svg>`,phantom:`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none"><g clip-path="url(#a)"><path fill="#AB9FF2" d="M28 0H0v28h28V0Z"/><path fill="#FFFDF8" fill-rule="evenodd" d="M12.063 18.128c-1.173 1.796-3.137 4.07-5.75 4.07-1.236 0-2.424-.51-2.424-2.719 0-5.627 7.682-14.337 14.81-14.337 4.056 0 5.671 2.813 5.671 6.008 0 4.101-2.66 8.79-5.306 8.79-.84 0-1.252-.46-1.252-1.192 0-.19.032-.397.095-.62-.902 1.542-2.645 2.973-4.276 2.973-1.188 0-1.79-.747-1.79-1.797 0-.381.079-.778.222-1.176Zm9.63-7.089c0 .931-.549 1.397-1.163 1.397-.624 0-1.164-.466-1.164-1.397 0-.93.54-1.396 1.164-1.396.614 0 1.164.465 1.164 1.396Zm-3.49 0c0 .931-.55 1.397-1.164 1.397-.624 0-1.164-.466-1.164-1.397 0-.93.54-1.396 1.164-1.396.614 0 1.164.465 1.164 1.396Z" clip-rule="evenodd"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h28v28H0z"/></clipPath></defs></svg>`,coinbaseWalletSDK:`<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="28" height="28" fill="#2C5FF6"/><path fill-rule="evenodd" clip-rule="evenodd" d="M14 23.8C19.4124 23.8 23.8 19.4124 23.8 14C23.8 8.58761 19.4124 4.2 14 4.2C8.58761 4.2 4.2 8.58761 4.2 14C4.2 19.4124 8.58761 23.8 14 23.8ZM11.55 10.8C11.1358 10.8 10.8 11.1358 10.8 11.55V16.45C10.8 16.8642 11.1358 17.2 11.55 17.2H16.45C16.8642 17.2 17.2 16.8642 17.2 16.45V11.55C17.2 11.1358 16.8642 10.8 16.45 10.8H11.55Z" fill="white"/></svg>`,coinbase:`<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="28" height="28" fill="#2C5FF6"/><path fill-rule="evenodd" clip-rule="evenodd" d="M14 23.8C19.4124 23.8 23.8 19.4124 23.8 14C23.8 8.58761 19.4124 4.2 14 4.2C8.58761 4.2 4.2 8.58761 4.2 14C4.2 19.4124 8.58761 23.8 14 23.8ZM11.55 10.8C11.1358 10.8 10.8 11.1358 10.8 11.55V16.45C10.8 16.8642 11.1358 17.2 11.55 17.2H16.45C16.8642 17.2 17.2 16.8642 17.2 16.45V11.55C17.2 11.1358 16.8642 10.8 16.45 10.8H11.55Z" fill="white"/></svg>`},T2=[{id:`metamask`,name:`MetaMask`,href:e=>`https://link.metamask.io/dapp/${e.replace(/^https?:\/\//,``)}`},{id:`coinbase`,name:`Coinbase Wallet`,href:e=>`https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(e)}`},{id:`phantom`,name:`Phantom`,href:e=>`https://phantom.app/ul/browse/${encodeURIComponent(e)}?ref=${encodeURIComponent(new URL(e).origin)}`}],E2=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!window.ethereum,D2=e=>`data:image/svg+xml;utf8,${encodeURIComponent(e)}`;function O2({open:e,onClose:t}){let n=E2(),{isConnected:r}=ty(),{connectors:i,connect:a,isPending:o,variables:s,error:c,reset:l}=ry(),u=(0,Q.useRef)(null);if((0,Q.useEffect)(()=>{if(!e)return;l(),u.current?.querySelector(`button, a`)?.focus();let n=e=>{e.key===`Escape`&&t()};return addEventListener(`keydown`,n),()=>removeEventListener(`keydown`,n)},[e,l,t]),(0,Q.useEffect)(()=>{r&&e&&t()},[r,e,t]),!e)return null;let d=i.some(e=>e.type===`injected`&&e.id!==`injected`),f=[...i.filter(e=>e.type===`injected`),...i.filter(e=>e.type!==`injected`)].filter(e=>!(e.id===`injected`&&d)),p=e=>e.id===`injected`?`browser wallet`:e.id===`coinbaseWalletSDK`&&n?`coinbase smart wallet`:e.name.toLowerCase(),m=e=>e.icon??(w2[e.id]?D2(w2[e.id]):void 0);return(0,$.jsx)(`div`,{className:`sheet-bg`,onClick:t,children:(0,$.jsxs)(`div`,{ref:u,className:`sheet`,role:`dialog`,"aria-modal":`true`,"aria-labelledby":`connect-title`,onClick:e=>e.stopPropagation(),children:[(0,$.jsxs)(`div`,{className:`sheet-head`,children:[(0,$.jsx)(`h2`,{id:`connect-title`,children:`connect a wallet`}),(0,$.jsx)(`button`,{className:`x`,"aria-label":`close`,onClick:t,children:`×`})]}),n&&T2.map(e=>(0,$.jsxs)(`a`,{className:`row`,href:e.href(location.href),children:[(0,$.jsx)(`span`,{className:`ic`,children:(0,$.jsx)(`img`,{width:28,height:28,src:D2(w2[e.id]??``),alt:``})}),(0,$.jsxs)(`span`,{children:[`open in `,e.name.toLowerCase()]})]},e.id)),f.filter(e=>!n||e.type!==`injected`).map(e=>(0,$.jsxs)(`button`,{className:`row`,onClick:()=>a({connector:e}),disabled:o,children:[(0,$.jsx)(`span`,{className:`ic`,children:m(e)?(0,$.jsx)(`img`,{width:28,height:28,src:m(e),alt:``}):null}),(0,$.jsxs)(`span`,{children:[p(e),o&&s?.connector===e?` · opening…`:``]})]},e.uid)),c&&(0,$.jsx)(`p`,{className:`sheet-note err`,role:`status`,children:/reject|denied/i.test(c.message)?`you closed the wallet prompt. pick a wallet to try again.`:c.shortMessage??c.message})]})})}var k2=[`this site is owned by a contract, not a person.`,`anyone can change it with a wish. {price} imd sends yours now. from 0.1 you join a batch that goes out when it is full. every wish mints a change nft.`,`the page on the left is built by strangers. never connect a wallet inside it.`],A2=e=>{try{return/^\d*\.?\d{0,18}$/.test(e)&&e!==``&&e!==`.`?dh(e,18):null}catch{return null}};function j2({snap:e}){let t=Yy(e);return(0,$.jsxs)(`div`,{className:`progress`,children:[(0,$.jsx)(`div`,{className:`meter`,role:`progressbar`,"aria-label":`batch funding`,"aria-valuemin":0,"aria-valuemax":100,"aria-valuenow":Math.round(t.pct),children:(0,$.jsx)(`div`,{className:`meter-fill`,style:{width:`${t.pct}%`}})}),(0,$.jsx)(`p`,{className:`small num line1`,children:t.text})]})}function M2({who:e,mine:t,text:n,meta:r,sending:i}){return(0,$.jsxs)(`li`,{className:`msg${t?` mine`:``}${i?` sending`:``}`,children:[(0,$.jsx)(`p`,{className:`who small`,children:e}),(0,$.jsx)(`p`,{className:`bubble`,children:n}),r&&(0,$.jsx)(`p`,{className:`meta small num`,children:r})]})}function N2(e){let t={wish:(0,Q.useId)(),help:(0,Q.useId)(),amount:(0,Q.useId)(),fine:(0,Q.useId)()},n=(0,Q.useRef)(null),r=(0,Q.useRef)(!0),i=e.snap,a=i?.price??null,o=jy(e.draft),s=A2(e.amountText),c=s!==null&&s>=ky,l=!!i&&!!a&&!e.busy&&e.wallet!==`wrong-chain`,u=e.account?.toLowerCase(),d=i?[...i.rounds].sort((e,t)=>e.id<t.id?-1:1):[],f=new Set(d.flatMap(e=>e.wishes.map(e=>e.tokenId.toString()))),p=e.pending.filter(e=>e.tokenId===void 0||!f.has(e.tokenId.toString())),m=f.size+p.length+ +!!i;(0,Q.useLayoutEffect)(()=>{let e=n.current;e&&r.current&&(e.scrollTop=e.scrollHeight)},[m,p.map(e=>e.hash??``).join()]),(0,Q.useEffect)(()=>{let e=n.current;if(!e)return;let t=()=>{r.current=e.scrollHeight-e.scrollTop-e.clientHeight<48};return e.addEventListener(`scroll`,t,{passive:!0}),()=>e.removeEventListener(`scroll`,t)},[]);let h=t=>e.names[t.toLowerCase()]??qy(t),g=t=>{let n=e.txs[t.tokenId.toString()],r=`change #${t.tokenId} · ${Py(t.paid)} imd${t.cancelled?t.remaining===0n?` · refunded`:` · left out`:``}`;return n?(0,$.jsx)(`a`,{href:`${e.explorer}/tx/${n}`,target:`_blank`,rel:`noreferrer`,children:r}):r},_=t=>()=>{e.wallet===`disconnected`?e.onConnect():t()},v=i?a?e.wallet===`wrong-chain`?`switch your wallet to ${e.chainName.toLowerCase()} in the bar to send.`:``:`the build price is unavailable right now, so wishes are paused.`:e.loadError??`reading the contract…`,y=e.line?.text||(o.message?o.message:c?v:`join with at least 0.1 imd.`),b=e.line?.kind===`err`||!!o.message||!c;return(0,$.jsxs)(`section`,{className:`view chat`,"aria-label":`wishes`,children:[e.head,(0,$.jsxs)(`ol`,{className:`log`,ref:n,"aria-label":`wishes, oldest first`,"aria-live":`polite`,"aria-relevant":`additions`,children:[k2.map((e,t)=>(0,$.jsx)(M2,{who:`changeme`,text:e.replace(`{price}`,a?Py(a):`…`),meta:null},`intro${t}`)),d.map(e=>{let t=Xy(e,i),n=(0,$.jsx)(`li`,{className:`divider ${t.tone}`,children:(0,$.jsxs)(`span`,{children:[t.text,t.jobId&&(0,$.jsxs)($.Fragment,{children:[` · `,(0,$.jsx)(`a`,{href:`https://explorer.imd.fun/jobs/${t.jobId}`,target:`_blank`,rel:`noreferrer`,children:`see the job`})]})]})},`d${e.id}`),r=e.wishes.map(e=>(0,$.jsx)(M2,{who:h(e.contributor),mine:!!u&&e.contributor.toLowerCase()===u,text:e.wish,meta:g(e)},e.tokenId.toString())),a=e.state===My.Open&&e.id===i.openRound;return!e.wishes.length&&!a?null:a?[n,...r]:[...r,n]}),p.map(t=>(0,$.jsx)(M2,{who:e.names[u??``]??(u?qy(u):`you`),mine:!0,sending:t.tokenId===void 0,text:t.text,meta:t.tokenId===void 0?`sending…`:t.hash?(0,$.jsx)(`a`,{href:`${e.explorer}/tx/${t.hash}`,target:`_blank`,rel:`noreferrer`,children:`change #${t.tokenId} · ${Py(t.amount)} imd`}):`change #${t.tokenId} · ${Py(t.amount)} imd`},t.key))]}),(0,$.jsxs)(`form`,{className:`composer`,onSubmit:t=>{t.preventDefault(),l&&o.ok&&c&&s&&_(()=>e.onJoin(s))()},children:[(0,$.jsx)(`label`,{htmlFor:t.wish,className:`sr-only`,children:`your wish`}),(0,$.jsx)(`textarea`,{id:t.wish,value:e.draft,rows:2,maxLength:160,spellCheck:!1,autoCapitalize:`none`,autoComplete:`off`,placeholder:`your wish, e.g. make the background a sunset`,"aria-describedby":`${t.help} ${t.fine}`,"aria-invalid":!!o.message,onChange:t=>e.setDraft(t.target.value),onKeyDown:e=>{e.key===`Enter`&&!e.shiftKey&&(e.preventDefault(),e.currentTarget.form?.requestSubmit())}}),(0,$.jsxs)(`div`,{className:`row-between small`,children:[(0,$.jsxs)(`label`,{htmlFor:t.amount,className:`amount`,children:[`join with`,(0,$.jsx)(`input`,{id:t.amount,className:`num`,inputMode:`decimal`,value:e.amountText,"aria-invalid":!c,autoComplete:`off`,onChange:t=>e.setAmountText(t.target.value.replace(`,`,`.`))}),` imd`]}),(0,$.jsxs)(`span`,{className:`num muted`,"aria-label":`${e.draft.length} of 140 characters`,children:[e.draft.length,`/`,140]})]}),(0,$.jsxs)(`div`,{className:`actions`,children:[(0,$.jsxs)(`button`,{type:`submit`,className:`btn`,disabled:!l||!o.ok||!c,children:[`join · `,c?Py(s):`0.1`,` imd`]}),(0,$.jsxs)(`button`,{type:`button`,className:`btn btn-accent`,disabled:!l||!o.ok,onClick:_(e.onSendNow),children:[`send now · `,a?Py(a):`…`,` imd`]})]}),(0,$.jsx)(`p`,{id:t.help,className:`small status-line ${b?`err`:`muted`}`,role:`status`,children:y}),(0,$.jsx)(`p`,{id:t.fine,className:`small muted`,children:`you approve the exact amount first. a batch can fail if one wish in it is refused; your share is then spent.`})]})]})}function F2({price:e,contractUrl:t,sound:n,setSound:r,head:i}){return(0,$.jsxs)(`section`,{className:`view about`,"aria-labelledby":`about-title`,children:[i,(0,$.jsxs)(`div`,{className:`scroll prose`,children:[(0,$.jsx)(`h2`,{id:`about-title`,className:`h`,children:`what is this`}),(0,$.jsx)(`p`,{children:`a site nobody owns. a contract holds it. anyone can change it with a wish.`}),(0,$.jsx)(`h2`,{className:`h`,children:`how`}),(0,$.jsxs)(`p`,{children:[e,` imd sends your wish now.`,(0,$.jsx)(`br`,{}),`from 0.1 imd you join a batch. it goes out when it reaches `,e,`.`,(0,$.jsx)(`br`,{}),`the imd swarm then rebuilds the site as the wishes ask.`,(0,$.jsx)(`br`,{}),`every wish mints a change nft. every version is kept.`]}),(0,$.jsx)(`h2`,{className:`h`,children:`what can go wrong`}),(0,$.jsxs)(`p`,{children:[`if the swarm refuses one wish, the whole batch fails and the imd is spent.`,(0,$.jsx)(`br`,{}),`if a build never comes back, anyone can skip it after a day.`]}),(0,$.jsx)(`h2`,{className:`h`,children:`stay safe`}),(0,$.jsxs)(`p`,{children:[`the page on the left is built from strangers' wishes.`,(0,$.jsx)(`br`,{}),`never connect a wallet or type a key inside it.`]}),(0,$.jsx)(`h2`,{className:`h`,children:`who is in charge`}),(0,$.jsxs)(`p`,{children:[`nobody can change the contract.`,(0,$.jsx)(`br`,{}),`it pays the imd swarm, where one wallet sets the price.`]}),(0,$.jsxs)(`ul`,{className:`links`,children:[(0,$.jsx)(`li`,{children:(0,$.jsx)(`a`,{href:t,target:`_blank`,rel:`noreferrer`,children:`contract`})}),(0,$.jsx)(`li`,{children:(0,$.jsx)(`a`,{href:`https://imd.fun`,target:`_blank`,rel:`noreferrer`,children:`imd.fun`})}),(0,$.jsx)(`li`,{children:(0,$.jsx)(`a`,{href:`${by}${xy}`,target:`_blank`,rel:`noreferrer`,children:`how this was built`})}),(0,$.jsx)(`li`,{children:(0,$.jsxs)(`button`,{type:`button`,className:`btn switch`,role:`switch`,"aria-checked":n,onClick:()=>r(!n),children:[`sound: `,(0,$.jsx)(`span`,{className:n?`on`:void 0,children:`on`}),` / `,(0,$.jsx)(`span`,{className:n?void 0:`on`,children:`off`})]})})]})]})]})}function I2(e){let t=e.account.toLowerCase(),n=(e.snap?.rounds??[]).flatMap(e=>e.wishes.filter(e=>e.contributor.toLowerCase()===t)).sort((e,t)=>e.tokenId<t.tokenId?1:-1),r=e.snap?.now??0n;return(0,$.jsxs)(`section`,{className:`view wallet`,"aria-labelledby":`wallet-title`,children:[e.head((0,$.jsx)(`button`,{type:`button`,className:`btn`,onClick:e.onDisconnect,children:`disconnect`})),(0,$.jsxs)(`div`,{className:`scroll`,children:[(0,$.jsx)(`h2`,{id:`wallet-title`,className:`h pad`,children:`your wishes`}),e.snap?n.length===0?(0,$.jsx)(`p`,{className:`pad`,children:`you have not made a wish yet.`}):(0,$.jsx)(`ul`,{className:`mine-list`,children:n.map(t=>{let n=Zy(t,e.snap.rounds.find(e=>e.id===t.roundId)),i=$y(e.uris[t.tokenId.toString()]),a=e.txs[t.tokenId.toString()];return(0,$.jsxs)(`li`,{className:`mine-row`,children:[i.image?(0,$.jsx)(`img`,{className:`nft`,src:i.image,alt:`change #${t.tokenId}`,width:64,height:64}):(0,$.jsx)(`span`,{className:`nft`,style:i.color?{background:i.color}:void 0,role:`img`,"aria-label":`change #${t.tokenId}`,children:(0,$.jsxs)(`span`,{className:`num`,children:[`#`,t.tokenId.toString()]})}),(0,$.jsxs)(`div`,{className:`mine-body`,children:[(0,$.jsxs)(`p`,{className:`row-between`,children:[(0,$.jsxs)(`strong`,{className:`num`,children:[`change #`,t.tokenId.toString()]}),(0,$.jsxs)(`span`,{className:`num small`,children:[Py(t.paid),` imd`]})]}),(0,$.jsx)(`p`,{className:`bubble-text`,children:t.wish}),(0,$.jsx)(`p`,{className:`small`,children:n.version===void 0?n.text:(0,$.jsx)(`button`,{type:`button`,className:`linkish`,onClick:()=>e.onShowVersion(n.version),children:n.text})}),(0,$.jsxs)(`p`,{className:`small links-row`,children:[a&&(0,$.jsx)(`a`,{href:`${e.explorer}/tx/${a}`,target:`_blank`,rel:`noreferrer`,children:`transaction`}),(0,$.jsx)(`a`,{href:`${Sy}${e.contract}/${t.tokenId}`,target:`_blank`,rel:`noreferrer`,children:`opensea`})]}),Qy(t,r)&&(0,$.jsxs)(`button`,{type:`button`,className:`btn`,disabled:e.busy,onClick:()=>e.onRefund(t),children:[`refund `,Py(t.remaining),` imd`]})]})]},t.tokenId.toString())})}):(0,$.jsx)(`p`,{className:`pad muted`,children:`reading the contract…`})]})]})}var L2=`(max-width: 639px)`,R2=()=>typeof matchMedia==`function`&&matchMedia(L2).matches,z2=15e3;function B2({d:e}){let t=oy({chainId:e.chain.id}),{address:n,chainId:r,isConnected:i,connector:a}=ty(),{disconnect:o}=ay(),s=Jv(),[c,l]=(0,Q.useState)(R2),[u,d]=(0,Q.useState)(()=>R2()?null:`chat`),[f,p]=(0,Q.useState)(null),[m,h]=(0,Q.useState)(null),[g,_]=(0,Q.useState)({}),[v,y]=(0,Q.useState)({}),[b,x]=(0,Q.useState)({}),[S,C]=(0,Q.useState)(void 0),[w,T]=(0,Q.useState)(null),[ee,E]=(0,Q.useState)({}),[D,te]=(0,Q.useState)(!1),[ne,O]=(0,Q.useState)(!1),[re,ie]=(0,Q.useState)(null),[k,ae]=(0,Q.useState)([]),[oe,se]=(0,Q.useState)(``),[ce,le]=(0,Q.useState)(`0.1`),[ue,de]=(0,Q.useState)(y2),[fe,pe]=(0,Q.useState)(!1),me=(0,Q.useRef)(null),he=(0,Q.useRef)(new Set),ge=(0,Q.useRef)(dy),_e=i&&r!==e.chain.id,ve=i?_e?`wrong-chain`:`ready`:`disconnected`,ye=e.network.explorer.replace(/\/$/,``),be=`${ye}/address/${e.changeme.address}`;(0,Q.useEffect)(()=>{let e=matchMedia(L2),t=()=>l(e.matches);e.addEventListener(`change`,t);let n=()=>x2();return addEventListener(`pointerdown`,n,{once:!0}),addEventListener(`keydown`,n,{once:!0}),()=>{e.removeEventListener(`change`,t),removeEventListener(`pointerdown`,n),removeEventListener(`keydown`,n)}},[]);let A=(0,Q.useCallback)(async()=>{try{let n=await t2(t,e);p(n),h(null);let r=n.rounds.flatMap(e=>e.wishes.map(e=>e.tokenId.toString()));me.current&&r.some(e=>!me.current.has(e)&&!he.current.has(e))&&C2(`other`),me.current=new Set(r);let i=[...new Set(n.rounds.flatMap(e=>e.wishes.map(e=>e.contributor.toLowerCase())))];y(e=>{let n=i.filter(t=>!(t in e));return n.length&&u2(t,n).then(e=>y(t=>({...t,...e}))),e}),l2(t,e,ge.current).then(({txs:e,next:t})=>{ge.current=t,_(t=>({...t,...e}))},()=>{})}catch(e){h(`could not read the contract: ${p2(e)}`)}},[t,e]);(0,Q.useEffect)(()=>{A();let e=setInterval(()=>{document.visibilityState===`visible`&&A()},z2),t=()=>{document.visibilityState===`visible`&&A()};return document.addEventListener(`visibilitychange`,t),()=>{clearInterval(e),document.removeEventListener(`visibilitychange`,t)}},[A]),(0,Q.useEffect)(()=>{n2(t).then(C,()=>C(null))},[t]),(0,Q.useEffect)(()=>{n&&!(n.toLowerCase()in v)&&u2(t,[n]).then(e=>y(t=>({...t,...e})))},[n,t,v]);let j=f?.versions??[],xe=w===null?null:j[w]??null;(0,Q.useEffect)(()=>{!xe?.jobId||xe.jobId in ee||i2(xe.jobId).then(e=>E(t=>({...t,[xe.jobId]:e})),()=>E(e=>({...e,[xe.jobId]:null})))},[xe,ee]);let Se=xe?xe.jobId?ee[xe.jobId]??null:null:S??null;(0,Q.useEffect)(()=>{if(u!==`wallet`||!n||!f)return;let r=n.toLowerCase();for(let n of f.rounds)for(let i of n.wishes){let n=i.tokenId.toString();i.contributor.toLowerCase()===r&&!(n in b)&&(x(e=>({...e,[n]:null})),d2(t,e,i.tokenId).then(e=>x(t=>({...t,[n]:e}))))}},[u,n,f,b,t,e]),(0,Q.useEffect)(()=>{!i&&u===`wallet`&&d(`chat`)},[i,u]),(0,Q.useEffect)(()=>{if(!u||D)return;let e=e=>{e.key===`Escape`&&d(null)};return addEventListener(`keydown`,e),()=>removeEventListener(`keydown`,e)},[u,D]);async function we(){if(!a)return;pe(!0);let t=await a.getProvider(),n=[{chainId:e.walletAddChain.chainId}];try{await t.request({method:`wallet_switchEthereumChain`,params:n})}catch(r){if(!(r?.code===4902||r?.data?.originalError?.code===4902||/unrecognized|unknown chain|not added|4902/i.test(r?.message??``)))ie({kind:`err`,text:p2(r)});else try{await t.request({method:`wallet_addEthereumChain`,params:[e.walletAddChain]}),await t.request({method:`wallet_switchEthereumChain`,params:n})}catch(e){ie({kind:`err`,text:p2(e)})}}pe(!1)}async function Te(r,i={}){if(!n)throw Error(`connect a wallet first.`);let a=await Y1(s,{chainId:e.chain.id,account:n});return m2(t,a,{imd:e.imd.address,changeme:e.changeme},n,r,i)}async function M(r){if(!n||!i)return te(!0);if(_e)return ie({kind:`err`,text:`switch your wallet to ${e.network.name.toLowerCase()} first.`});let a=oe;O(!0),ie({kind:`step`,text:`reading the batch…`});let o=`p${Date.now()}`;try{let n=await t2(t,e).catch(()=>f);n&&p(n);let i=n?.rounds.find(e=>e.id===n.openRound);if(!n||!i||!n.price)throw Error(`the build price is unavailable right now.`);let s=r===-1n?n.price:r,c=await Te({functionName:`contributeTo`,args:[a,s,n.price,n.openRound,BigInt(i.wishCount),[]],approve:s},{step:e=>ie({kind:`step`,text:e}),signed:e=>{se(``),ae(t=>[...t,{key:o,text:a,amount:s,hash:e}]),ie({kind:`step`,text:`sending…`})}}),l=c.events.find(e=>e.eventName===`ReceiptMinted`)?.args.tokenId;l!==void 0&&(he.current.add(l.toString()),_(e=>({...e,[l.toString()]:c.hash})),ae(e=>e.map(e=>e.key===o?{...e,tokenId:l}:e))),C2(`mine`),ie(null),A()}catch(e){ae(e=>e.filter(e=>e.key!==o)),se(a),ie({kind:`err`,text:p2(e)})}finally{O(!1)}}async function Ee(e,t){if(!i)return te(!0);O(!0);try{let n=await Te(e,{step:e=>ie({kind:`step`,text:e})});ie({kind:`step`,text:f2(n.events).lines.join(` `)}),t?.()}catch(e){ie({kind:`err`,text:p2(e)})}finally{O(!1),A()}}let Oe=e=>d(t=>t===e?null:e),ke=()=>d(null),Ae=(e,t=`close the panel`)=>(0,$.jsxs)(`div`,{className:`view-head`,children:[e,(0,$.jsx)(`button`,{type:`button`,className:`x`,"aria-label":t,onClick:ke,children:`×`})]}),je=n?v[n.toLowerCase()]??qy(n):``,bw$=n&&c&&je.length>14?qy(n):je,Me=j.length,Ne=w===null?Me:w+1,Pe=f?.price?Py(f.price):`…`;return(0,$.jsxs)(`div`,{className:`app${u?` open`:``}${c?` phone`:``}`,children:[(0,$.jsxs)(`header`,{className:`bar`,children:[(0,$.jsx)(`span`,{className:`brand`,children:`changeme`}),(0,$.jsxs)(`div`,{className:`versions`,role:`group`,"aria-label":`versions`,children:[(0,$.jsx)(`button`,{type:`button`,className:`btn sq`,"aria-label":`older version`,disabled:!Me||w===0||w===null&&Me<2,onClick:()=>T(e=>e===null?Math.max(0,Me-2):Math.max(0,e-1)),children:`‹`}),(0,$.jsxs)(`span`,{className:`vlabel num`,"aria-live":`polite`,children:[(0,$.jsx)(`span`,{className:c?`sr-only`:void 0,children:Me?`version ${Ne} of ${Me}`:`no version yet`}),c&&(0,$.jsx)(`span`,{"aria-hidden":`true`,children:`${Ne}/${Me}`})]}),(0,$.jsx)(`button`,{type:`button`,className:`btn sq`,"aria-label":`newer version`,disabled:w===null,onClick:()=>T(e=>e===null||e>=Me-2?null:e+1),children:`›`})]}),(0,$.jsxs)(`nav`,{className:`bar-right`,"aria-label":`panels`,children:[(0,$.jsx)(`button`,{type:`button`,className:`btn${u===`about`?` on`:``}`,"aria-pressed":u===`about`,"aria-label":`what is this`,onClick:()=>Oe(`about`),children:`?`}),!c&&(0,$.jsx)(`button`,{type:`button`,className:`btn${u===`chat`?` on`:``}`,"aria-pressed":u===`chat`,onClick:()=>Oe(`chat`),children:`wishes`}),i?_e?(0,$.jsx)(`button`,{type:`button`,className:`btn btn-accent`,onClick:we,disabled:fe,children:fe?`switching…`:c?`switch network`:`switch to ${e.network.name.toLowerCase()}`}):(0,$.jsx)(`button`,{type:`button`,className:`btn addr${u===`wallet`?` on`:``}`,"aria-pressed":u===`wallet`,onClick:()=>Oe(`wallet`),children:bw$}):(0,$.jsx)(`button`,{type:`button`,className:`btn`,onClick:()=>te(!0),children:`connect`})]})]}),(0,$.jsx)(`main`,{className:`stage`,children:Se?(0,$.jsx)(`iframe`,{className:`frame`,title:xe?`version ${xe.v} of the site`:`the site the swarm last built`,src:`${gy}${Se}/`,sandbox:`allow-scripts`,referrerPolicy:`no-referrer`,loading:`eager`},Se):(0,$.jsxs)(`div`,{className:`canvas`,children:[(0,$.jsx)(`h1`,{className:`display`,children:`this site is ____`}),(0,$.jsx)(`p`,{children:S===void 0&&!xe?`looking up the current version…`:xe?`this version has no site to show yet.`:`nobody has changed it yet.`})]})}),c&&!u&&(0,$.jsxs)(`div`,{className:`minibar`,children:[(0,$.jsx)(j2,{snap:f}),(0,$.jsx)(`button`,{type:`button`,className:`btn btn-accent`,onClick:()=>d(`chat`),children:`wish`})]}),(0,$.jsxs)(`aside`,{id:`panel`,className:`panel`,hidden:!u,children:[u===`chat`&&(0,$.jsx)(N2,{snap:f,loadError:m,txs:g,names:v,account:n,explorer:ye,pending:k,draft:oe,setDraft:se,amountText:ce,setAmountText:le,line:re,busy:ne,wallet:ve,chainName:e.network.name,onJoin:e=>M(e),onSendNow:()=>M(-1n),onConnect:()=>te(!0),head:Ae((0,$.jsx)(j2,{snap:f}))}),u===`about`&&(0,$.jsx)(F2,{price:Pe,contractUrl:be,sound:ue,setSound:e=>{b2(e),de(e)},head:Ae((0,$.jsx)(`h2`,{className:`h grow`,children:`?`}))}),u===`wallet`&&n&&(0,$.jsx)(I2,{title:je,snap:f,account:n,txs:g,uris:b,explorer:ye,contract:e.changeme.address,busy:ne,onRefund:e=>Ee({functionName:`refund`,args:[e.tokenId]}),onShowVersion:e=>T(Number(e)-1),onDisconnect:()=>{o(),d(`chat`)},head:e=>Ae((0,$.jsxs)($.Fragment,{children:[(0,$.jsx)(`p`,{className:`h grow addr`,children:je}),e]}))})]}),(0,$.jsx)(O2,{open:D,onClose:(0,Q.useCallback)(()=>te(!1),[])})]})}var V2=(0,ly.createRoot)(document.getElementById(`root`)),H2=new Bv;Dy().then(e=>{let t=Oy(e);V2.render((0,$.jsx)(Q.StrictMode,{children:(0,$.jsx)(F0,{config:t,children:(0,$.jsx)(Kv,{client:H2,children:(0,$.jsx)(B2,{d:e})})})}))},e=>{let t=document.createElement(`p`);t.className=`fatal`,t.textContent=`this page could not load its deployment configuration: ${e instanceof Error?e.message:String(e)}`,document.getElementById(`root`).replaceChildren(t)});export{It as C,o as D,k as E,l as O,un as S,Oe as T,va as _,qc as a,En as b,La as c,Ia as d,Da as f,ya as g,_a as h,H as i,Ra as l,Aa as m,bl as n,rl as o,Oa as p,yl as r,dc as s,Hu as t,za as u,Ki as v,Je as w,xn as x,Gi as y};
+`)[0].toLowerCase()}async function m2(e,t,n,r,i,a={}){if(i.approve&&await e.readContract({address:n.imd,abi:wy,functionName:`allowance`,args:[r,n.changeme.address]})<i.approve){a.step?.(`approve exactly ${Py(i.approve)} imd in your wallet.`);let{request:o}=await e.simulateContract({account:r,address:n.imd,abi:wy,functionName:`approve`,args:[n.changeme.address,i.approve]}),s=await t.writeContract(o);a.step?.(`approval sent. waiting for its block…`);let c=await e.waitForTransactionReceipt({hash:s}),l=await e.readContract({address:n.imd,abi:wy,functionName:`allowance`,args:[r,n.changeme.address]});if(c.status!==`success`||l<i.approve)throw Error(`the approval did not take effect, so nothing else was sent.`)}a.step?.(`checking it with the contract…`);let{request:o}=await e.simulateContract({account:r,address:n.changeme.address,abi:n.changeme.abi,functionName:i.functionName,args:i.args});a.step?.(`confirm in your wallet.`);let s=await t.writeContract(o);a.signed?.(s);let c=await e.waitForTransactionReceipt({hash:s});if(c.status!==`success`)throw Error(`the transaction reverted on chain; nothing changed.`);let l=c.logs.filter(e=>String(e.address).toLowerCase()===n.changeme.address.toLowerCase());return{hash:s,events:kd({abi:n.changeme.abi,logs:l})}}var h2=`changeme:sound`,g2=!0,_2=!1,v2=null;function y2(){try{let e=localStorage.getItem(h2);return e===null?g2:e!==`off`}catch{return g2}}function b2(e){g2=e;try{localStorage.setItem(h2,e?`on`:`off`)}catch{}}function x2(){_2=!0}var S2={mine:{from:740,to:380,peak:.05},other:{from:520,to:300,peak:.025}};function C2(e){if(!_2||!y2())return!1;try{let t=window.AudioContext??window.webkitAudioContext;if(!t)return!1;v2??=new t,v2.state===`suspended`&&v2.resume();let n=S2[e],r=v2.currentTime,i=v2.createOscillator(),a=v2.createGain();return i.type=`sine`,i.frequency.setValueAtTime(n.from,r),i.frequency.exponentialRampToValueAtTime(n.to,r+.09),a.gain.setValueAtTime(1e-4,r),a.gain.exponentialRampToValueAtTime(n.peak,r+.008),a.gain.exponentialRampToValueAtTime(1e-4,r+.12),i.connect(a).connect(v2.destination),i.start(r),i.stop(r+.14),!0}catch{return!1}}var w2={metamask:`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 28 28"><path fill="#fff" d="M0 0h28v28H0z"/><g clip-path="url(#a)"><path fill="#ff5c16" d="m24.024 23.824-4.846-1.434-3.655 2.172-2.55-.001-3.656-2.171-4.844 1.434L3 18.88l1.473-5.488L3 8.751 4.473 3l7.569 4.496h4.413L24.024 3l1.473 5.751-1.473 4.64 1.473 5.488z"/><path fill="#ff5c16" d="m4.474 3 7.57 4.499-.302 3.087zm4.844 15.881 3.33 2.522-3.33.987zm3.064-4.17-.64-4.123-4.097 2.804h-.002v.001l.013 2.886 1.661-1.567zM24.024 3l-7.57 4.499.3 3.087zM19.18 18.881l-3.33 2.522 3.33.987zm1.674-5.488v-.002zl-4.097-2.804-.64 4.124h3.064l1.662 1.567z"/><path fill="#e34807" d="m9.317 22.39-4.844 1.434L3 18.881h6.317zm3.064-7.68.925 5.962-1.282-3.315-4.37-1.078 1.662-1.568zm6.799 7.68 4.844 1.434 1.473-4.943H19.18zm-3.064-7.68-.925 5.962 1.282-3.315 4.37-1.078-1.663-1.568z"/><path fill="#ff8d5d" d="m3 18.88 1.473-5.489h3.169l.012 2.887 4.37 1.078 1.282 3.314-.659.73-3.33-2.522H3zm22.497 0-1.473-5.489h-3.17l-.01 2.887-4.371 1.078-1.282 3.314.659.73 3.33-2.522h6.317zM16.455 7.495h-4.413l-.3 3.087 1.565 10.084h1.884l1.565-10.084z"/><path fill="#661800" d="M4.473 3 3 8.751l1.473 4.64h3.169l4.1-2.805zm6.992 12.908H10.03l-.781.761 2.776.685-.56-1.447M24.024 3l1.473 5.751-1.473 4.64h-3.17l-4.098-2.805zm-6.99 12.908h1.437l.782.762-2.78.686.56-1.45zm-1.512 6.687.328-1.193-.66-.73h-1.885l-.659.73.327 1.192"/><path fill="#c0c4cd" d="M15.522 22.594v1.969h-2.548v-1.969z"/><path fill="#e7ebf6" d="m9.318 22.388 3.658 2.174v-1.969l-.328-1.192zm9.862 0-3.658 2.174v-1.969l.328-1.192z"/></g><defs><clipPath id="a"><path fill="#fff" d="M3 3h22.5v21.563H3z"/></clipPath></defs></svg>`,rabby:`<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 28 28"><g clip-path="url(#a)"><path fill="#8697FF" d="M28 0H0v28h28V0Z"/><path fill="url(#b)" d="M22.54 15.078c.677-1.514-2.673-5.744-5.874-7.506-2.017-1.365-4.12-1.178-4.545-.579-.935 1.316 3.094 2.43 5.788 3.731-.58.252-1.125.703-1.446 1.28-1.004-1.096-3.209-2.04-5.796-1.28-1.743.513-3.191 1.721-3.751 3.546a1.097 1.097 0 1 0-.445 2.1c.112 0 .463-.075.463-.075l5.612.041c-2.244 3.56-4.018 4.081-4.018 4.698s1.697.45 2.335.22c3.05-1.1 6.327-4.531 6.89-5.519 2.36.295 4.345.33 4.786-.657Z"/><path fill="url(#c)" fill-rule="evenodd" d="m17.885 10.713.025.01c.125-.049.105-.233.07-.378-.078-.333-1.438-1.676-2.715-2.277-1.743-.82-3.025-.777-3.212-.398.356.726 1.998 1.408 3.714 2.12.723.3 1.46.606 2.118.923Z" clip-rule="evenodd"/><path fill="url(#d)" fill-rule="evenodd" d="M15.701 18.036a10.296 10.296 0 0 0-1.2-.37c.482-.862.583-2.138.128-2.945-.639-1.133-1.44-1.736-3.304-1.736-1.024 0-3.783.346-3.832 2.648-.005.242 0 .464.017.667l5.036.037a17.264 17.264 0 0 1-1.871 2.483c.669.172 1.221.316 1.728.448.48.125.92.24 1.38.357a21.003 21.003 0 0 0 1.918-1.59Z" clip-rule="evenodd"/><path fill="url(#e)" d="M6.848 16.063c.206 1.75 1.2 2.435 3.232 2.638 2.032.203 3.197.067 4.749.208 1.296.118 2.453.778 2.882.55.386-.205.17-.947-.347-1.423-.67-.617-1.597-1.046-3.229-1.199.325-.89.234-2.138-.27-2.817-.731-.982-2.079-1.426-3.785-1.232-1.782.202-3.49 1.08-3.232 3.275Z"/></g><defs><linearGradient id="b" x1="10.464" x2="22.394" y1="13.737" y2="17.12" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="c" x1="20.386" x2="11.779" y1="13.509" y2="4.879" gradientUnits="userSpaceOnUse"><stop stop-color="#7258DC"/><stop offset="1" stop-color="#797DEA" stop-opacity="0"/></linearGradient><linearGradient id="d" x1="15.94" x2="7.673" y1="18.337" y2="13.584" gradientUnits="userSpaceOnUse"><stop stop-color="#7461EA"/><stop offset="1" stop-color="#BFC2FF" stop-opacity="0"/></linearGradient><linearGradient id="e" x1="11.177" x2="16.765" y1="13.648" y2="20.749" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".984" stop-color="#D5CEFF"/></linearGradient><clipPath id="a"><path fill="#fff" d="M0 0h28v28H0z"/></clipPath></defs></svg>`,phantom:`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none"><g clip-path="url(#a)"><path fill="#AB9FF2" d="M28 0H0v28h28V0Z"/><path fill="#FFFDF8" fill-rule="evenodd" d="M12.063 18.128c-1.173 1.796-3.137 4.07-5.75 4.07-1.236 0-2.424-.51-2.424-2.719 0-5.627 7.682-14.337 14.81-14.337 4.056 0 5.671 2.813 5.671 6.008 0 4.101-2.66 8.79-5.306 8.79-.84 0-1.252-.46-1.252-1.192 0-.19.032-.397.095-.62-.902 1.542-2.645 2.973-4.276 2.973-1.188 0-1.79-.747-1.79-1.797 0-.381.079-.778.222-1.176Zm9.63-7.089c0 .931-.549 1.397-1.163 1.397-.624 0-1.164-.466-1.164-1.397 0-.93.54-1.396 1.164-1.396.614 0 1.164.465 1.164 1.396Zm-3.49 0c0 .931-.55 1.397-1.164 1.397-.624 0-1.164-.466-1.164-1.397 0-.93.54-1.396 1.164-1.396.614 0 1.164.465 1.164 1.396Z" clip-rule="evenodd"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h28v28H0z"/></clipPath></defs></svg>`,coinbaseWalletSDK:`<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="28" height="28" fill="#2C5FF6"/><path fill-rule="evenodd" clip-rule="evenodd" d="M14 23.8C19.4124 23.8 23.8 19.4124 23.8 14C23.8 8.58761 19.4124 4.2 14 4.2C8.58761 4.2 4.2 8.58761 4.2 14C4.2 19.4124 8.58761 23.8 14 23.8ZM11.55 10.8C11.1358 10.8 10.8 11.1358 10.8 11.55V16.45C10.8 16.8642 11.1358 17.2 11.55 17.2H16.45C16.8642 17.2 17.2 16.8642 17.2 16.45V11.55C17.2 11.1358 16.8642 10.8 16.45 10.8H11.55Z" fill="white"/></svg>`,coinbase:`<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="28" height="28" fill="#2C5FF6"/><path fill-rule="evenodd" clip-rule="evenodd" d="M14 23.8C19.4124 23.8 23.8 19.4124 23.8 14C23.8 8.58761 19.4124 4.2 14 4.2C8.58761 4.2 4.2 8.58761 4.2 14C4.2 19.4124 8.58761 23.8 14 23.8ZM11.55 10.8C11.1358 10.8 10.8 11.1358 10.8 11.55V16.45C10.8 16.8642 11.1358 17.2 11.55 17.2H16.45C16.8642 17.2 17.2 16.8642 17.2 16.45V11.55C17.2 11.1358 16.8642 10.8 16.45 10.8H11.55Z" fill="white"/></svg>`},T2=[{id:`metamask`,name:`MetaMask`,href:e=>`https://link.metamask.io/dapp/${e.replace(/^https?:\/\//,``)}`},{id:`coinbase`,name:`Coinbase Wallet`,href:e=>`https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(e)}`},{id:`phantom`,name:`Phantom`,href:e=>`https://phantom.app/ul/browse/${encodeURIComponent(e)}?ref=${encodeURIComponent(new URL(e).origin)}`}],E2=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!window.ethereum,D2=e=>`data:image/svg+xml;utf8,${encodeURIComponent(e)}`;function O2({open:e,onClose:t}){let n=E2(),{isConnected:r}=ty(),{connectors:i,connect:a,isPending:o,variables:s,error:c,reset:l}=ry(),u=(0,Q.useRef)(null);if((0,Q.useEffect)(()=>{if(!e)return;l(),u.current?.querySelector(`button, a`)?.focus();let n=e=>{e.key===`Escape`&&t()};return addEventListener(`keydown`,n),()=>removeEventListener(`keydown`,n)},[e,l,t]),(0,Q.useEffect)(()=>{r&&e&&t()},[r,e,t]),!e)return null;let d=i.some(e=>e.type===`injected`&&e.id!==`injected`),f=[...i.filter(e=>e.type===`injected`),...i.filter(e=>e.type!==`injected`)].filter(e=>!(e.id===`injected`&&d)),p=e=>e.id===`injected`?`browser wallet`:e.id===`coinbaseWalletSDK`&&n?`coinbase smart wallet`:e.name.toLowerCase(),m=e=>e.icon??(w2[e.id]?D2(w2[e.id]):void 0);return(0,$.jsx)(`div`,{className:`sheet-bg`,onClick:t,children:(0,$.jsxs)(`div`,{ref:u,className:`sheet`,role:`dialog`,"aria-modal":`true`,"aria-labelledby":`connect-title`,onClick:e=>e.stopPropagation(),children:[(0,$.jsxs)(`div`,{className:`sheet-head`,children:[(0,$.jsx)(`h2`,{id:`connect-title`,children:`connect a wallet`}),(0,$.jsx)(`button`,{className:`x`,"aria-label":`close`,onClick:t,children:`×`})]}),n&&T2.map(e=>(0,$.jsxs)(`a`,{className:`row`,href:e.href(location.href),children:[(0,$.jsx)(`span`,{className:`ic`,children:(0,$.jsx)(`img`,{width:28,height:28,src:D2(w2[e.id]??``),alt:``})}),(0,$.jsxs)(`span`,{children:[`open in `,e.name.toLowerCase()]})]},e.id)),f.filter(e=>!n||e.type!==`injected`).map(e=>(0,$.jsxs)(`button`,{className:`row`,onClick:()=>a({connector:e}),disabled:o,children:[(0,$.jsx)(`span`,{className:`ic`,children:m(e)?(0,$.jsx)(`img`,{width:28,height:28,src:m(e),alt:``}):null}),(0,$.jsxs)(`span`,{children:[p(e),o&&s?.connector===e?` · opening…`:``]})]},e.uid)),c&&(0,$.jsx)(`p`,{className:`sheet-note err`,role:`status`,children:/reject|denied/i.test(c.message)?`you closed the wallet prompt. pick a wallet to try again.`:c.shortMessage??c.message})]})})}var k2=[`this site is owned by a contract, not a person.`,`anyone can change it with a wish. {price} imd sends yours now. from 0.1 you join a batch that goes out when it is full. every wish mints a change nft.`,`the page on the left is built by strangers. never connect a wallet inside it.`],A2=e=>{try{return/^\d*\.?\d{0,18}$/.test(e)&&e!==``&&e!==`.`?dh(e,18):null}catch{return null}};function j2({snap:e}){let t=Yy(e);return(0,$.jsxs)(`div`,{className:`progress`,children:[(0,$.jsx)(`div`,{className:`meter`,role:`progressbar`,"aria-label":`batch funding`,"aria-valuemin":0,"aria-valuemax":100,"aria-valuenow":Math.round(t.pct),children:(0,$.jsx)(`div`,{className:`meter-fill`,style:{width:`${t.pct}%`}})}),(0,$.jsx)(`p`,{className:`small num line1`,children:t.text})]})}function M2({who:e,mine:t,text:n,meta:r,sending:i}){return(0,$.jsxs)(`li`,{className:`msg${t?` mine`:``}${i?` sending`:``}`,children:[(0,$.jsx)(`p`,{className:`who small`,children:e}),(0,$.jsx)(`p`,{className:`bubble`,children:n}),r&&(0,$.jsx)(`p`,{className:`meta small num`,children:r})]})}function N2(e){let t={wish:(0,Q.useId)(),help:(0,Q.useId)(),amount:(0,Q.useId)(),fine:(0,Q.useId)()},n=(0,Q.useRef)(null),r=(0,Q.useRef)(!0),i=e.snap,a=i?.price??null,o=jy(e.draft),s=A2(e.amountText),c=s!==null&&s>=ky,l=!!i&&!!a&&!e.busy&&e.wallet!==`wrong-chain`,u=e.account?.toLowerCase(),d=i?[...i.rounds].sort((e,t)=>e.id<t.id?-1:1):[],f=new Set(d.flatMap(e=>e.wishes.map(e=>e.tokenId.toString()))),p=e.pending.filter(e=>e.tokenId===void 0||!f.has(e.tokenId.toString())),m=f.size+p.length+ +!!i;(0,Q.useLayoutEffect)(()=>{let e=n.current;e&&r.current&&(e.scrollTop=e.scrollHeight)},[m,p.map(e=>e.hash??``).join()]),(0,Q.useEffect)(()=>{let e=n.current;if(!e)return;let t=()=>{r.current=e.scrollHeight-e.scrollTop-e.clientHeight<48};return e.addEventListener(`scroll`,t,{passive:!0}),()=>e.removeEventListener(`scroll`,t)},[]);let h=t=>e.names[t.toLowerCase()]??qy(t),g=t=>{let n=e.txs[t.tokenId.toString()],r=`change #${t.tokenId} · ${Py(t.paid)} imd${t.cancelled?t.remaining===0n?` · refunded`:` · left out`:``}`;return n?(0,$.jsx)(`a`,{href:`${e.explorer}/tx/${n}`,target:`_blank`,rel:`noreferrer`,children:r}):r},_=t=>()=>{e.wallet===`disconnected`?e.onConnect():t()},v=i?a?e.wallet===`wrong-chain`?`switch your wallet to ${e.chainName.toLowerCase()} in the bar to send.`:``:`the build price is unavailable right now, so wishes are paused.`:e.loadError??`reading the contract…`,y=e.line?.text||(o.message?o.message:c?v:`join with at least 0.1 imd.`),b=e.line?.kind===`err`||!!o.message||!c;return(0,$.jsxs)(`section`,{className:`view chat`,"aria-label":`wishes`,children:[e.head,(0,$.jsxs)(`ol`,{className:`log`,ref:n,"aria-label":`wishes, oldest first`,"aria-live":`polite`,"aria-relevant":`additions`,children:[k2.map((e,t)=>(0,$.jsx)(M2,{who:`changeme`,text:e.replace(`{price}`,a?Py(a):`…`),meta:null},`intro${t}`)),d.map(e=>{let t=Xy(e,i),n=(0,$.jsx)(`li`,{className:`divider ${t.tone}`,children:(0,$.jsxs)(`span`,{children:[t.text,t.jobId&&(0,$.jsxs)($.Fragment,{children:[` · `,(0,$.jsx)(`a`,{href:`https://explorer.imd.fun/jobs/${t.jobId}`,target:`_blank`,rel:`noreferrer`,children:`see the job`})]})]})},`d${e.id}`),r=e.wishes.map(e=>(0,$.jsx)(M2,{who:h(e.contributor),mine:!!u&&e.contributor.toLowerCase()===u,text:e.wish,meta:g(e)},e.tokenId.toString())),a=e.state===My.Open&&e.id===i.openRound;return!e.wishes.length&&!a?null:a?[n,...r]:[...r,n]}),p.map(t=>(0,$.jsx)(M2,{who:e.names[u??``]??(u?qy(u):`you`),mine:!0,sending:t.tokenId===void 0,text:t.text,meta:t.tokenId===void 0?`sending…`:t.hash?(0,$.jsx)(`a`,{href:`${e.explorer}/tx/${t.hash}`,target:`_blank`,rel:`noreferrer`,children:`change #${t.tokenId} · ${Py(t.amount)} imd`}):`change #${t.tokenId} · ${Py(t.amount)} imd`},t.key))]}),(0,$.jsxs)(`form`,{className:`composer`,onSubmit:t=>{t.preventDefault(),l&&o.ok&&c&&s&&_(()=>e.onJoin(s))()},children:[(0,$.jsx)(`label`,{htmlFor:t.wish,className:`sr-only`,children:`your wish`}),(0,$.jsx)(`textarea`,{id:t.wish,value:e.draft,rows:2,maxLength:160,spellCheck:!1,autoCapitalize:`none`,autoComplete:`off`,placeholder:`your wish, e.g. make the background a sunset`,"aria-describedby":`${t.help} ${t.fine}`,"aria-invalid":!!o.message,onChange:t=>e.setDraft(t.target.value),onKeyDown:e=>{e.key===`Enter`&&!e.shiftKey&&(e.preventDefault(),e.currentTarget.form?.requestSubmit())}}),(0,$.jsxs)(`div`,{className:`row-between small`,children:[(0,$.jsxs)(`label`,{htmlFor:t.amount,className:`amount`,children:[`join with`,(0,$.jsx)(`input`,{id:t.amount,className:`num`,inputMode:`decimal`,value:e.amountText,"aria-invalid":!c,autoComplete:`off`,onChange:t=>e.setAmountText(t.target.value.replace(`,`,`.`))}),` imd`]}),(0,$.jsxs)(`span`,{className:`num muted`,"aria-label":`${e.draft.length} of 140 characters`,children:[e.draft.length,`/`,140]})]}),(0,$.jsxs)(`div`,{className:`actions`,children:[(0,$.jsxs)(`button`,{type:`submit`,className:`btn`,disabled:!l||!o.ok||!c,children:[`join · `,c?Py(s):`0.1`,` imd`]}),(0,$.jsxs)(`button`,{type:`button`,className:`btn btn-accent`,disabled:!l||!o.ok,onClick:_(e.onSendNow),children:[`send now · `,a?Py(a):`…`,` imd`]})]}),(0,$.jsx)(`p`,{id:t.help,className:`small status-line ${b?`err`:`muted`}`,role:`status`,children:y}),(0,$.jsx)(`p`,{id:t.fine,className:`small muted`,children:`you approve the exact amount first. a batch can fail if one wish in it is refused; your share is then spent.`})]})]})}function F2({price:e,contractUrl:t,sound:n,setSound:r,head:i}){return(0,$.jsxs)(`section`,{className:`view about`,"aria-labelledby":`about-title`,children:[i,(0,$.jsxs)(`div`,{className:`scroll prose`,children:[(0,$.jsx)(`h2`,{id:`about-title`,className:`h`,children:`what is this`}),(0,$.jsx)(`p`,{children:`a site nobody owns. a contract holds it. anyone can change it with a wish.`}),(0,$.jsx)(`h2`,{className:`h`,children:`how`}),(0,$.jsxs)(`p`,{children:[e,` imd sends your wish now.`,(0,$.jsx)(`br`,{}),`from 0.1 imd you join a batch. it goes out when it reaches `,e,`.`,(0,$.jsx)(`br`,{}),`the imd swarm then rebuilds the site as the wishes ask.`,(0,$.jsx)(`br`,{}),`every wish mints a change nft. every version is kept.`]}),(0,$.jsx)(`h2`,{className:`h`,children:`what can go wrong`}),(0,$.jsxs)(`p`,{children:[`if the swarm refuses one wish, the whole batch fails and the imd is spent.`,(0,$.jsx)(`br`,{}),`if a build never comes back, anyone can skip it after a day.`]}),(0,$.jsx)(`h2`,{className:`h`,children:`stay safe`}),(0,$.jsxs)(`p`,{children:[`the page on the left is built from strangers' wishes.`,(0,$.jsx)(`br`,{}),`never connect a wallet or type a key inside it.`]}),(0,$.jsx)(`h2`,{className:`h`,children:`who is in charge`}),(0,$.jsxs)(`p`,{children:[`nobody can change the contract.`,(0,$.jsx)(`br`,{}),`it pays the imd swarm, where one wallet sets the price.`]}),(0,$.jsxs)(`ul`,{className:`links`,children:[(0,$.jsx)(`li`,{children:(0,$.jsx)(`a`,{href:t,target:`_blank`,rel:`noreferrer`,children:`contract`})}),(0,$.jsx)(`li`,{children:(0,$.jsx)(`a`,{href:`https://imd.fun`,target:`_blank`,rel:`noreferrer`,children:`imd.fun`})}),(0,$.jsx)(`li`,{children:(0,$.jsx)(`a`,{href:`${by}${xy}`,target:`_blank`,rel:`noreferrer`,children:`how this was built`})}),(0,$.jsx)(`li`,{children:(0,$.jsxs)(`button`,{type:`button`,className:`btn switch`,role:`switch`,"aria-checked":n,onClick:()=>r(!n),children:[`sound: `,(0,$.jsx)(`span`,{className:n?`on`:void 0,children:`on`}),` / `,(0,$.jsx)(`span`,{className:n?void 0:`on`,children:`off`})]})})]})]})]})}function I2(e){let t=e.account.toLowerCase(),n=(e.snap?.rounds??[]).flatMap(e=>e.wishes.filter(e=>e.contributor.toLowerCase()===t)).sort((e,t)=>e.tokenId<t.tokenId?1:-1),r=e.snap?.now??0n;return(0,$.jsxs)(`section`,{className:`view wallet`,"aria-labelledby":`wallet-title`,children:[e.head((0,$.jsx)(`button`,{type:`button`,className:`btn`,onClick:e.onDisconnect,children:`disconnect`})),(0,$.jsxs)(`div`,{className:`scroll`,children:[(0,$.jsx)(`h2`,{id:`wallet-title`,className:`h pad`,children:`your wishes`}),e.snap?n.length===0?(0,$.jsx)(`p`,{className:`pad`,children:`you have not made a wish yet.`}):(0,$.jsx)(`ul`,{className:`mine-list`,children:n.map(t=>{let n=Zy(t,e.snap.rounds.find(e=>e.id===t.roundId)),i=$y(e.uris[t.tokenId.toString()]),a=e.txs[t.tokenId.toString()];return(0,$.jsxs)(`li`,{className:`mine-row`,children:[i.image?(0,$.jsx)(`img`,{className:`nft`,src:i.image,alt:`change #${t.tokenId}`,width:64,height:64}):(0,$.jsx)(`span`,{className:`nft`,style:i.color?{background:i.color}:void 0,role:`img`,"aria-label":`change #${t.tokenId}`,children:(0,$.jsxs)(`span`,{className:`num`,children:[`#`,t.tokenId.toString()]})}),(0,$.jsxs)(`div`,{className:`mine-body`,children:[(0,$.jsxs)(`p`,{className:`row-between`,children:[(0,$.jsxs)(`strong`,{className:`num`,children:[`change #`,t.tokenId.toString()]}),(0,$.jsxs)(`span`,{className:`num small`,children:[Py(t.paid),` imd`]})]}),(0,$.jsx)(`p`,{className:`bubble-text`,children:t.wish}),(0,$.jsx)(`p`,{className:`small`,children:n.version===void 0?n.text:(0,$.jsx)(`button`,{type:`button`,className:`linkish`,onClick:()=>e.onShowVersion(n.version),children:n.text})}),(0,$.jsxs)(`p`,{className:`small links-row`,children:[a&&(0,$.jsx)(`a`,{href:`${e.explorer}/tx/${a}`,target:`_blank`,rel:`noreferrer`,children:`transaction`}),(0,$.jsx)(`a`,{href:`${Sy}${e.contract}/${t.tokenId}`,target:`_blank`,rel:`noreferrer`,children:`opensea`})]}),Qy(t,r)&&(0,$.jsxs)(`button`,{type:`button`,className:`btn`,disabled:e.busy,onClick:()=>e.onRefund(t),children:[`refund `,Py(t.remaining),` imd`]})]})]},t.tokenId.toString())})}):(0,$.jsx)(`p`,{className:`pad muted`,children:`reading the contract…`})]})]})}var L2=`(max-width: 639px)`,R2=()=>typeof matchMedia==`function`&&matchMedia(L2).matches,z2=15e3;var B2=(()=>{const {useCallback,useEffect,useId,useLayoutEffect,useRef,useState}=Q;
+const _jsx=$.jsx,_jsxs=$.jsxs,_Fragment=$.Fragment;
+const parseUnits=dh,checkWish=jy,fmt=Py,roundDivider=Xy,shortAddr=qy,MAX_WISH=140,MIN_ENTRY=ky,RoundState=My,wishesToGo=Fy,EXPLORER_JOBS="https://explorer.imd.fun/jobs/";
+const useAccount=ty,useConfig=Jv,useDisconnect=ay,usePublicClient=oy,getWalletClient=Y1,DEPLOYMENT_BLOCK=dy,IPFS_GATEWAY=gy;
+const readSnapshot=t2,readEnsCid=n2,jobCid=i2,readMintTxs=l2,readNames=u2,readTokenUri=d2,describeLogs=f2,errorText=p2,sendCall=m2;
+const armSound=x2,pop=C2,readSoundPref=y2,writeSoundPref=b2,ConnectSheet=O2,About=F2,WalletView=I2;
+function progressLine(s){const open=s?.rounds.find(r=>r.id===s.openRound);if(!s||!open)return{text:"reading the contract…",short:"reading the contract…",pct:0};const avail=open.available;if(!s.price)return{text:`batch ${open.id} · ${fmt(avail)} imd · price unavailable`,short:`batch ${open.id} · ${fmt(avail)} imd · no price`,pct:0};const gap=s.price>avail?s.price-avail:0n;const pct=Math.min(100,Number(avail*1000n/s.price)/10);const n=wishesToGo(gap);const tail=gap===0n?"full, goes out next":`${n} ${n===1n?"wish":"wishes"} to go`;const shortTail=gap===0n?"full":`${n} to go`;return{text:`batch ${open.id} · ${fmt(avail)} of ${fmt(s.price)} imd · ${tail}`,short:`batch ${open.id} · ${fmt(avail)} / ${fmt(s.price)} imd · ${shortTail}`,pct};}
+const INTRO = ["this site is owned by a contract, not a person.", "anyone can change it with a wish. {price} imd sends yours now. from 0.1 you join a batch that goes out when it is full. every wish mints a change nft.", "the page on the left is built by strangers. never connect a wallet inside it."];
+const parseAmount = s => {
+  try {
+    return /^\d*\.?\d{0,18}$/.test(s) && s !== "" && s !== "." ? parseUnits(s, 18) : null;
+  } catch {
+    return null;
+  }
+};
+/** The one fixed quiet line under the progress line. */
+const ANYONE = "anyone can change this site. add your wish below.";
+const WISH_LINES = 3;
+function Progress({
+  snap,
+  short
+}) {
+  const p = progressLine(snap);
+  return /*#__PURE__*/_jsxs("div", {
+    className: "progress",
+    children: [/*#__PURE__*/_jsx("div", {
+      className: "meter",
+      role: "progressbar",
+      "aria-label": "batch funding",
+      "aria-valuemin": 0,
+      "aria-valuemax": 100,
+      "aria-valuenow": Math.round(p.pct),
+      children: /*#__PURE__*/_jsx("div", {
+        className: "meter-fill",
+        style: {
+          width: `${p.pct}%`
+        }
+      })
+    }), /*#__PURE__*/_jsx("p", {
+      className: "small num line1",
+      children: short ? p.short : p.text
+    })]
+  });
+}
+function Msg({
+  who,
+  mine,
+  text,
+  meta,
+  sending
+}) {
+  return /*#__PURE__*/_jsxs("li", {
+    className: `msg${mine ? " mine" : ""}${sending ? " sending" : ""}`,
+    children: [/*#__PURE__*/_jsx("p", {
+      className: "who small",
+      children: who
+    }), /*#__PURE__*/_jsx("p", {
+      className: "bubble",
+      children: text
+    }), meta && /*#__PURE__*/_jsx("p", {
+      className: "meta small num",
+      children: meta
+    })]
+  });
+}
+function Chat(p) {
+  var _s$price, _p$account, _p$jump, _p$loadError, _p$line, _p$line2;
+  const ids = {
+    wish: useId(),
+    help: useId(),
+    amount: useId(),
+    fine: useId(),
+    count: useId()
+  };
+  const log = useRef(null);
+  const spacer = useRef(null);
+  const stick = useRef(true);
+  const s = p.snap;
+  const price = (_s$price = s === null || s === void 0 ? void 0 : s.price) !== null && _s$price !== void 0 ? _s$price : null;
+  const check = checkWish(p.draft);
+  const amount = parseAmount(p.amountText);
+  const amountOk = amount !== null && amount >= MIN_ENTRY;
+  const ready = !!s && !!price && !p.busy && p.wallet !== "wrong-chain";
+  const me = (_p$account = p.account) === null || _p$account === void 0 ? void 0 : _p$account.toLowerCase();
+  // One continuous history: every batch oldest first, the open batch always last, at the bottom.
+  const isOpenRound = r => !!s && r.state === RoundState.Open && r.id === s.openRound;
+  const rounds = s ? [...s.rounds].sort((a, b) => isOpenRound(a) !== isOpenRound(b) ? isOpenRound(a) ? 1 : -1 : a.id < b.id ? -1 : 1) : [];
+  const known = new Set(rounds.flatMap(r => r.wishes.map(w => w.tokenId.toString())));
+  const pending = p.pending.filter(x => x.tokenId === undefined || !known.has(x.tokenId.toString()));
+  const count = known.size + pending.length + (s ? 1 : 0);
+
+  // The open batch sits at the bottom. On load, on every sheet open and on "wishes" the chat lands there with the newest
+  // wish fully visible; a spacer under it keeps the top edge from cutting a bubble in half. Afterwards it follows new
+  // bubbles only while the reader is already at the bottom.
+  const toBottom = useCallback(() => {
+    const el = log.current,
+      sp = spacer.current;
+    if (!el || !sp) return;
+    sp.style.display = "none";
+    el.scrollTop = el.scrollHeight;
+    if (el.scrollHeight <= el.clientHeight) return;
+    const top = el.getBoundingClientRect().top;
+    for (const c of Array.from(el.children)) {
+      if (c === sp) break;
+      const r = c.getBoundingClientRect();
+      if (r.bottom <= top + 1) continue;
+      if (r.top < top - 1) {
+        const gap = parseFloat(getComputedStyle(el).rowGap) || 0;
+        sp.style.height = `${Math.max(0, Math.ceil(r.bottom - top) - gap)}px`;
+        sp.style.display = "block";
+        el.scrollTop = el.scrollHeight;
+      }
+      break;
+    }
+    stick.current = true;
+  }, []);
+  const toVersion = useCallback(v => {
+    const el = log.current;
+    const li = el === null || el === void 0 ? void 0 : el.querySelector(`[data-version="${v}"]`);
+    if (!el || !li) return;
+    // The line sits near the bottom of the view with its batch's wishes above it.
+    el.scrollTop = Math.max(0, el.scrollTop + li.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom + 12);
+    stick.current = false;
+  }, []);
+  useLayoutEffect(() => {
+    if (stick.current) toBottom();
+  }, [count, pending.map(x => {
+    var _x$hash;
+    return (_x$hash = x.hash) !== null && _x$hash !== void 0 ? _x$hash : "";
+  }).join(), toBottom]);
+  useLayoutEffect(() => {
+    if (!p.jump) return;
+    if (p.jump.to === "bottom") toBottom();else toVersion(p.jump.to);
+  }, [(_p$jump = p.jump) === null || _p$jump === void 0 ? void 0 : _p$jump.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const el = log.current;
+    if (!el) return;
+    const on = () => {
+      stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    };
+    el.addEventListener("scroll", on, {
+      passive: true
+    });
+    // The log shrinks when the wish box grows or the phone keyboard opens; stay at the bottom if already there.
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
+      if (stick.current) el.scrollTop = el.scrollHeight;
+    }) : null;
+    ro === null || ro === void 0 || ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", on);
+      ro === null || ro === void 0 || ro.disconnect();
+    };
+  }, []);
+
+  // The wish box is one line on a phone (two on a desktop) and grows to three lines while typing.
+  const box = useRef(null);
+  useLayoutEffect(() => {
+    const t = box.current;
+    if (!t) return;
+    // Empty: the rows attribute sets the height and the placeholder does not stretch it.
+    if (!p.draft) {
+      t.style.height = "";
+      t.style.overflowY = "hidden";
+      return;
+    }
+    t.style.height = "auto";
+    const cs = getComputedStyle(t);
+    const line = parseFloat(cs.lineHeight) || 22;
+    const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    const border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    const max = line * WISH_LINES + pad + border;
+    const want = t.scrollHeight + border;
+    t.style.height = `${Math.min(max, want)}px`;
+    t.style.overflowY = want > max + 1 ? "auto" : "hidden";
+  }, [p.draft, p.phone]);
+  const who = a => {
+    var _p$names$a$toLowerCas;
+    return (_p$names$a$toLowerCas = p.names[a.toLowerCase()]) !== null && _p$names$a$toLowerCas !== void 0 ? _p$names$a$toLowerCas : shortAddr(a);
+  };
+  const meta = w => {
+    const tx = p.txs[w.tokenId.toString()];
+    const text = `change #${w.tokenId} · ${fmt(w.paid)} imd${w.cancelled ? w.remaining === 0n ? " · refunded" : " · left out" : ""}`;
+    return tx ? /*#__PURE__*/_jsx("a", {
+      href: `${p.explorer}/tx/${tx}`,
+      target: "_blank",
+      rel: "noreferrer",
+      children: text
+    }) : text;
+  };
+  const act = fn => () => {
+    if (p.wallet === "disconnected") p.onConnect();else fn();
+  };
+  const blocker = !s ? (_p$loadError = p.loadError) !== null && _p$loadError !== void 0 ? _p$loadError : "reading the contract…" : !price ? "the build price is unavailable right now, so wishes are paused." : p.wallet === "wrong-chain" ? `switch your wallet to ${p.chainName.toLowerCase()} in the bar to send.` : "";
+  const msgLine = ((_p$line = p.line) === null || _p$line === void 0 ? void 0 : _p$line.text) || (check.message ? check.message : amountOk ? blocker : "join with at least 0.1 imd.");
+  const lineErr = ((_p$line2 = p.line) === null || _p$line2 === void 0 ? void 0 : _p$line2.kind) === "err" || !!check.message || !amountOk;
+  return /*#__PURE__*/_jsxs("section", {
+    className: "view chat",
+    "aria-label": "wishes",
+    children: [p.head, /*#__PURE__*/_jsxs("ol", {
+      className: "log",
+      ref: log,
+      "aria-label": "wishes, oldest first",
+      "aria-live": "polite",
+      "aria-relevant": "additions",
+      children: [INTRO.map((t, i) => /*#__PURE__*/_jsx(Msg, {
+        who: "changeme",
+        text: t.replace("{price}", price ? fmt(price) : "…"),
+        meta: null
+      }, `intro${i}`)), rounds.map(r => {
+        const div = roundDivider(r, s);
+        const built = r.state === RoundState.Built && r.version > 0n;
+        const latest = built && r.version === BigInt(s.versions.length);
+        const on = built && (p.shownVersion === r.version || p.shownVersion == null && latest);
+        const isOpen = isOpenRound(r);
+        // "version N built" is a button: it shows that version on the left.
+        const label = built && p.onPickVersion ? /*#__PURE__*/_jsxs(_Fragment, {
+          children: [/*#__PURE__*/_jsx("button", {
+            type: "button",
+            className: "linkish",
+            "aria-pressed": on,
+            onClick: () => p.onPickVersion(r.version),
+            children: `version ${r.version} built`
+          }), div.text.slice(`version ${r.version} built`.length)]
+        }) : div.text;
+        const line = /*#__PURE__*/_jsx("li", {
+          className: `divider ${div.tone}${on ? " sel" : ""}`,
+          "data-version": built ? r.version.toString() : undefined,
+          "data-open": isOpen || undefined,
+          children: /*#__PURE__*/_jsxs("span", {
+            children: [label, div.jobId && /*#__PURE__*/_jsxs(_Fragment, {
+              children: [" \xB7 ", /*#__PURE__*/_jsx("a", {
+                href: `${EXPLORER_JOBS}${div.jobId}`,
+                target: "_blank",
+                rel: "noreferrer",
+                children: "see the job"
+              })]
+            })]
+          })
+        }, `d${r.id}`);
+        const msgs = r.wishes.map(w => /*#__PURE__*/_jsx(Msg, {
+          who: who(w.contributor),
+          mine: !!me && w.contributor.toLowerCase() === me,
+          text: w.wish,
+          meta: meta(w)
+        }, w.tokenId.toString()));
+        if (!r.wishes.length && !isOpen) return null;
+        return isOpen ? [line, ...msgs] : [...msgs, line];
+      }), pending.map(x => {
+        var _p$names;
+        return /*#__PURE__*/_jsx(Msg, {
+          who: (_p$names = p.names[me !== null && me !== void 0 ? me : ""]) !== null && _p$names !== void 0 ? _p$names : me ? shortAddr(me) : "you",
+          mine: true,
+          sending: x.tokenId === undefined,
+          text: x.text,
+          meta: x.tokenId === undefined ? "sending…" : x.hash ? /*#__PURE__*/_jsx("a", {
+            href: `${p.explorer}/tx/${x.hash}`,
+            target: "_blank",
+            rel: "noreferrer",
+            children: `change #${x.tokenId} · ${fmt(x.amount)} imd`
+          }) : `change #${x.tokenId} · ${fmt(x.amount)} imd`
+        }, x.key);
+      }), /*#__PURE__*/_jsx("li", {
+        ref: spacer,
+        className: "spacer",
+        "aria-hidden": "true",
+        style: {
+          display: "none"
+        }
+      })]
+    }), /*#__PURE__*/_jsxs("form", {
+      className: "composer",
+      onSubmit: e => {
+        e.preventDefault();
+        if (ready && check.ok && amountOk && amount) act(() => p.onJoin(amount))();
+      },
+      children: [/*#__PURE__*/_jsx("label", {
+        htmlFor: ids.wish,
+        className: "sr-only",
+        children: "your wish"
+      }), /*#__PURE__*/_jsxs("div", {
+        className: "wishbox",
+        children: [/*#__PURE__*/_jsx("textarea", {
+          id: ids.wish,
+          ref: box,
+          value: p.draft,
+          rows: p.phone ? 1 : 2,
+          maxLength: MAX_WISH + 20,
+          spellCheck: false,
+          autoCapitalize: "none",
+          autoComplete: "off",
+          placeholder: "your wish for this site, e.g. make the background a sunset",
+          "aria-describedby": `${ids.count} ${ids.help} ${ids.fine}`,
+          "aria-invalid": !!check.message,
+          onChange: e => p.setDraft(e.target.value),
+          onKeyDown: e => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              var _e$currentTarget$form;
+              e.preventDefault();
+              (_e$currentTarget$form = e.currentTarget.form) === null || _e$currentTarget$form === void 0 || _e$currentTarget$form.requestSubmit();
+            }
+          }
+        }), /*#__PURE__*/_jsxs("span", {
+          id: ids.count,
+          className: "count num",
+          "aria-label": `${p.draft.length} of ${MAX_WISH} characters`,
+          children: [p.draft.length, "/", MAX_WISH]
+        })]
+      }), /*#__PURE__*/_jsxs("div", {
+        className: "actions",
+        children: [/*#__PURE__*/_jsx("label", {
+          htmlFor: ids.amount,
+          className: "sr-only",
+          children: "amount to join with, in imd"
+        }), /*#__PURE__*/_jsx("input", {
+          id: ids.amount,
+          className: "amount num",
+          inputMode: "decimal",
+          value: p.amountText,
+          "aria-invalid": !amountOk,
+          autoComplete: "off",
+          onChange: e => p.setAmountText(e.target.value.replace(",", "."))
+        }), /*#__PURE__*/_jsx("button", {
+          type: "submit",
+          className: "btn",
+          "aria-label": `join · ${amountOk ? fmt(amount) : "0.1"} imd`,
+          disabled: !ready || !check.ok || !amountOk,
+          children: "join"
+        }), /*#__PURE__*/_jsxs("button", {
+          type: "button",
+          className: "btn btn-accent",
+          "aria-label": `send now · ${price ? fmt(price) : "…"} imd`,
+          disabled: !ready || !check.ok,
+          onClick: act(p.onSendNow),
+          children: [p.phone ? "send" : "send now", " \xB7 ", price ? fmt(price) : "…", " imd"]
+        })]
+      }), /*#__PURE__*/_jsx("p", {
+        id: ids.help,
+        className: `small status-line ${lineErr ? "err" : "muted"}`,
+        role: "status",
+        children: msgLine
+      }), /*#__PURE__*/_jsx("p", {
+        id: ids.fine,
+        className: "fine muted",
+        children: "exact approval. a batch fails if one wish is refused."
+      })]
+    })]
+  });
+}
+const PHONE = "(max-width: 639px)";
+const isPhone = () => typeof matchMedia === "function" && matchMedia(PHONE).matches;
+const POLL_MS = 15000;
+function App({
+  d
+}) {
+  var _snap$versions, _versions$shown, _cids$sel$jobId, _names$address$toLowe;
+  const client = usePublicClient({
+    chainId: d.chain.id
+  });
+  const {
+    address,
+    chainId,
+    isConnected,
+    connector
+  } = useAccount();
+  const {
+    disconnect
+  } = useDisconnect();
+  const config = useConfig();
+  const [phone, setPhone] = useState(isPhone);
+  const [view, setView] = useState(() => isPhone() ? null : "chat");
+  const [snap, setSnap] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [txs, setTxs] = useState({});
+  const [names, setNames] = useState({});
+  const [uris, setUris] = useState({});
+  const [ensCid, setEnsCid] = useState(undefined);
+  const [shown, setShown] = useState(null); // index into versions; null = the live ENS site
+  const [cids, setCids] = useState({});
+  const [connectOpen, setConnectOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [line, setLine] = useState(null);
+  const [pending, setPending] = useState([]);
+  const [draft, setDraft] = useState("");
+  const [amountText, setAmountText] = useState("0.1");
+  const [sound, setSoundState] = useState(readSoundPref);
+  const [switching, setSwitching] = useState(false);
+  // Where the chat scrolls next: the open batch at the bottom or a version's line. Not stored: every load starts at the bottom.
+  const [jump, setJump] = useState({
+    to: "bottom",
+    n: 0
+  });
+  const jumpTo = to => setJump(j => ({
+    to,
+    n: j.n + 1
+  }));
+  const seen = useRef(null);
+  const mine = useRef(new Set());
+  const logFrom = useRef(DEPLOYMENT_BLOCK);
+  const wrongChain = isConnected && chainId !== d.chain.id;
+  const walletState = !isConnected ? "disconnected" : wrongChain ? "wrong-chain" : "ready";
+  const explorer = d.network.explorer.replace(/\/$/, "");
+  const contractUrl = `${explorer}/address/${d.changeme.address}`;
+  useEffect(() => {
+    const m = matchMedia(PHONE);
+    const on = () => setPhone(m.matches);
+    m.addEventListener("change", on);
+    const arm = () => armSound();
+    addEventListener("pointerdown", arm, {
+      once: true
+    });
+    addEventListener("keydown", arm, {
+      once: true
+    });
+    return () => {
+      m.removeEventListener("change", on);
+      removeEventListener("pointerdown", arm);
+      removeEventListener("keydown", arm);
+    };
+  }, []);
+  const refresh = useCallback(async () => {
+    try {
+      const s = await readSnapshot(client, d);
+      setSnap(s);
+      setLoadError(null);
+      const ids = s.rounds.flatMap(r => r.wishes.map(w => w.tokenId.toString()));
+      if (seen.current) {
+        if (ids.some(id => !seen.current.has(id) && !mine.current.has(id))) pop("other");
+      }
+      seen.current = new Set(ids);
+      const addrs = [...new Set(s.rounds.flatMap(r => r.wishes.map(w => w.contributor.toLowerCase())))];
+      setNames(old => {
+        const missing = addrs.filter(a => !(a in old));
+        if (missing.length) readNames(client, missing).then(n => setNames(o => ({
+          ...o,
+          ...n
+        })));
+        return old;
+      });
+      readMintTxs(client, d, logFrom.current).then(({
+        txs: t,
+        next
+      }) => {
+        logFrom.current = next;
+        setTxs(o => ({
+          ...o,
+          ...t
+        }));
+      }, () => {});
+    } catch (e) {
+      setLoadError(`could not read the contract: ${errorText(e)}`);
+    }
+  }, [client, d]);
+
+  // Every 15 seconds while the tab is visible; at once when it becomes visible again.
+  useEffect(() => {
+    refresh();
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") refresh();
+    }, POLL_MS);
+    const vis = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", vis);
+    };
+  }, [refresh]);
+  useEffect(() => {
+    readEnsCid(client).then(setEnsCid, () => setEnsCid(null));
+  }, [client]);
+  useEffect(() => {
+    if (address && !(address.toLowerCase() in names)) readNames(client, [address]).then(n => setNames(o => ({
+      ...o,
+      ...n
+    })));
+  }, [address, client, names]);
+  const versions = (_snap$versions = snap === null || snap === void 0 ? void 0 : snap.versions) !== null && _snap$versions !== void 0 ? _snap$versions : [];
+  const sel = shown === null ? null : (_versions$shown = versions[shown]) !== null && _versions$shown !== void 0 ? _versions$shown : null;
+  useEffect(() => {
+    if (!(sel !== null && sel !== void 0 && sel.jobId) || sel.jobId in cids) return;
+    jobCid(sel.jobId).then(c => setCids(m => ({
+      ...m,
+      [sel.jobId]: c
+    })), () => setCids(m => ({
+      ...m,
+      [sel.jobId]: null
+    })));
+  }, [sel, cids]);
+  const frameCid = sel ? sel.jobId ? (_cids$sel$jobId = cids[sel.jobId]) !== null && _cids$sel$jobId !== void 0 ? _cids$sel$jobId : null : null : ensCid !== null && ensCid !== void 0 ? ensCid : null;
+
+  // The wallet view reads each of the wallet's change nfts as tokenURI returns it.
+  useEffect(() => {
+    if (view !== "wallet" || !address || !snap) return;
+    const me = address.toLowerCase();
+    for (const r of snap.rounds) for (const w of r.wishes) {
+      const k = w.tokenId.toString();
+      if (w.contributor.toLowerCase() === me && !(k in uris)) {
+        setUris(o => ({
+          ...o,
+          [k]: null
+        }));
+        readTokenUri(client, d, w.tokenId).then(u => setUris(o => ({
+          ...o,
+          [k]: u
+        })));
+      }
+    }
+  }, [view, address, snap, uris, client, d]);
+  useEffect(() => {
+    if (!isConnected && view === "wallet") setView("chat");
+  }, [isConnected, view]);
+  // Escape closes the side panel (the connect sheet handles its own Escape first).
+  useEffect(() => {
+    if (!view || connectOpen) return;
+    const onKey = e => {
+      if (e.key === "Escape") setView(null);
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [view, connectOpen]);
+  async function switchChain() {
+    if (!connector) return;
+    setSwitching(true);
+    const provider = await connector.getProvider();
+    const params = [{
+      chainId: d.walletAddChain.chainId
+    }];
+    try {
+      await provider.request({
+        method: "wallet_switchEthereumChain",
+        params
+      });
+    } catch (e) {
+      var _e$data, _e$message;
+      const unknown = (e === null || e === void 0 ? void 0 : e.code) === 4902 || (e === null || e === void 0 || (_e$data = e.data) === null || _e$data === void 0 || (_e$data = _e$data.originalError) === null || _e$data === void 0 ? void 0 : _e$data.code) === 4902 || /unrecognized|unknown chain|not added|4902/i.test((_e$message = e === null || e === void 0 ? void 0 : e.message) !== null && _e$message !== void 0 ? _e$message : "");
+      if (!unknown) setLine({
+        kind: "err",
+        text: errorText(e)
+      });else {
+        try {
+          await provider.request({
+            method: "wallet_addEthereumChain",
+            params: [d.walletAddChain]
+          });
+          await provider.request({
+            method: "wallet_switchEthereumChain",
+            params
+          });
+        } catch (e2) {
+          setLine({
+            kind: "err",
+            text: errorText(e2)
+          });
+        }
+      }
+    }
+    setSwitching(false);
+  }
+  async function run(call, hooks = {}) {
+    if (!address) throw new Error("connect a wallet first.");
+    const wallet = await getWalletClient(config, {
+      chainId: d.chain.id,
+      account: address
+    });
+    return sendCall(client, wallet, {
+      imd: d.imd.address,
+      changeme: d.changeme
+    }, address, call, hooks);
+  }
+
+  /** A wish: approve, sign, then the bubble appears dashed at once and turns solid when mined. */
+  async function wish(amount) {
+    if (!address || !isConnected) return setConnectOpen(true);
+    if (wrongChain) return setLine({
+      kind: "err",
+      text: `switch your wallet to ${d.network.name.toLowerCase()} first.`
+    });
+    const text = draft;
+    setBusy(true);
+    setLine({
+      kind: "step",
+      text: "reading the batch…"
+    });
+    const key = `p${Date.now()}`;
+    try {
+      const fresh = await readSnapshot(client, d).catch(() => snap);
+      if (fresh) setSnap(fresh);
+      const open = fresh === null || fresh === void 0 ? void 0 : fresh.rounds.find(r => r.id === fresh.openRound);
+      if (!fresh || !open || !fresh.price) throw new Error("the build price is unavailable right now.");
+      const pay = amount === -1n ? fresh.price : amount;
+      const out = await run({
+        functionName: "contributeTo",
+        args: [text, pay, fresh.price, fresh.openRound, BigInt(open.wishCount), []],
+        approve: pay
+      }, {
+        step: t => setLine({
+          kind: "step",
+          text: t
+        }),
+        signed: hash => {
+          setDraft("");
+          setPending(ps => [...ps, {
+            key,
+            text,
+            amount: pay,
+            hash
+          }]);
+          setLine({
+            kind: "step",
+            text: "sending…"
+          });
+        }
+      });
+      const minted = out.events.find(e => e.eventName === "ReceiptMinted");
+      const tokenId = minted === null || minted === void 0 ? void 0 : minted.args.tokenId;
+      if (tokenId !== undefined) {
+        mine.current.add(tokenId.toString());
+        setTxs(o => ({
+          ...o,
+          [tokenId.toString()]: out.hash
+        }));
+        setPending(ps => ps.map(x => x.key === key ? {
+          ...x,
+          tokenId
+        } : x));
+      }
+      pop("mine");
+      setLine(null);
+      refresh();
+    } catch (e) {
+      setPending(ps => ps.filter(x => x.key !== key));
+      setDraft(text);
+      setLine({
+        kind: "err",
+        text: errorText(e)
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function action(call, done) {
+    if (!isConnected) return setConnectOpen(true);
+    setBusy(true);
+    try {
+      const out = await run(call, {
+        step: t => setLine({
+          kind: "step",
+          text: t
+        })
+      });
+      setLine({
+        kind: "step",
+        text: describeLogs(out.events).lines.join(" ")
+      });
+      done === null || done === void 0 || done();
+    } catch (e) {
+      setLine({
+        kind: "err",
+        text: errorText(e)
+      });
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  }
+  const toggle = v => setView(cur => cur === v ? null : v);
+  // Step through versions with the arrows; the chat follows to that version's line.
+  const step = next => {
+    setShown(next);
+    jumpTo(BigInt(next === null ? versions.length : next + 1));
+  };
+  // "version N built" in the chat shows that version on the left (on a phone the sheet closes so it can be seen).
+  const pickVersion = v => {
+    const i = Number(v) - 1;
+    setShown(i >= versions.length - 1 ? null : i);
+    if (phone) setView(null);
+  };
+  // "wishes" returns the chat to the open batch at the bottom; when it is already there it closes the panel.
+  const wishes = () => {
+    const log = document.querySelector(".log");
+    const atBottom = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+    if (view === "chat" && atBottom && shown === null) return setView(null);
+    setShown(null);
+    setView("chat");
+    jumpTo("bottom");
+  };
+  const close = () => setView(null);
+  const head = (extra, label = "close the panel") => /*#__PURE__*/_jsxs("div", {
+    className: "view-head",
+    children: [extra, /*#__PURE__*/_jsx("button", {
+      type: "button",
+      className: "x",
+      "aria-label": label,
+      onClick: close,
+      children: "\xD7"
+    })]
+  });
+  const walletName = address ? (_names$address$toLowe = names[address.toLowerCase()]) !== null && _names$address$toLowe !== void 0 ? _names$address$toLowe : shortAddr(address) : "";
+  // On a phone a long ens name would push the bar past the edge; the bar shows 0x1234…abcd and the wallet view keeps the full name.
+  const barWallet = address && phone && walletName.length > 14 ? shortAddr(address) : walletName;
+  const count = versions.length;
+  const vNum = shown === null ? count : shown + 1;
+  const priceText = snap !== null && snap !== void 0 && snap.price ? fmt(snap.price) : "…";
+  return /*#__PURE__*/_jsxs("div", {
+    className: `app${view ? " open" : ""}${phone ? " phone" : ""}`,
+    children: [/*#__PURE__*/_jsxs("header", {
+      className: "bar",
+      children: [/*#__PURE__*/_jsx("span", {
+        className: "brand",
+        children: "changeme"
+      }), count > 0 ? /*#__PURE__*/_jsxs("div", {
+        className: "versions",
+        role: "group",
+        "aria-label": "versions",
+        children: [/*#__PURE__*/_jsx("button", {
+          type: "button",
+          className: "arrow",
+          "aria-label": "older version",
+          disabled: shown === 0 || shown === null && count < 2,
+          onClick: () => step(shown === null ? Math.max(0, count - 2) : Math.max(0, shown - 1)),
+          children: "\u2039"
+        }), /*#__PURE__*/_jsxs("span", {
+          className: "vlabel num",
+          "aria-live": "polite",
+          children: [/*#__PURE__*/_jsx("span", {
+            className: phone ? "sr-only" : undefined,
+            children: `version ${vNum} of ${count}`
+          }), phone && /*#__PURE__*/_jsx("span", {
+            "aria-hidden": "true",
+            children: `${vNum}/${count}`
+          })]
+        }), /*#__PURE__*/_jsx("button", {
+          type: "button",
+          className: "arrow",
+          "aria-label": "newer version",
+          disabled: shown === null,
+          onClick: () => step(shown === null || shown >= count - 2 ? null : shown + 1),
+          children: "\u203A"
+        })]
+      }) : !phone && /*#__PURE__*/_jsx("span", {
+        className: "versions vlabel",
+        children: "no version yet"
+      }), /*#__PURE__*/_jsxs("nav", {
+        className: "bar-right",
+        "aria-label": "panels",
+        children: [/*#__PURE__*/_jsx("button", {
+          type: "button",
+          className: `btn${view === "about" ? " on" : ""}`,
+          "aria-pressed": view === "about",
+          "aria-label": "what is this",
+          onClick: () => toggle("about"),
+          children: "?"
+        }), !phone && /*#__PURE__*/_jsx("button", {
+          type: "button",
+          className: `btn${view === "chat" ? " on" : ""}`,
+          "aria-pressed": view === "chat",
+          onClick: wishes,
+          children: "wishes"
+        }), !isConnected ? /*#__PURE__*/_jsx("button", {
+          type: "button",
+          className: "btn",
+          onClick: () => setConnectOpen(true),
+          children: "connect"
+        }) : wrongChain ? /*#__PURE__*/_jsx("button", {
+          type: "button",
+          className: "btn btn-accent",
+          onClick: switchChain,
+          disabled: switching,
+          children: switching ? "switching…" : phone ? "switch network" : `switch to ${d.network.name.toLowerCase()}`
+        }) : /*#__PURE__*/_jsx("button", {
+          type: "button",
+          className: `btn addr${view === "wallet" ? " on" : ""}`,
+          "aria-pressed": view === "wallet",
+          onClick: () => toggle("wallet"),
+          children: barWallet
+        })]
+      })]
+    }), /*#__PURE__*/_jsx("main", {
+      className: "stage",
+      children: frameCid ? /*#__PURE__*/_jsx("iframe", {
+        className: "frame",
+        title: sel ? `version ${sel.v} of the site` : "the site the swarm last built",
+        src: `${IPFS_GATEWAY}${frameCid}/`,
+        sandbox: "allow-scripts",
+        referrerPolicy: "no-referrer",
+        loading: "eager"
+      }, frameCid) : /*#__PURE__*/_jsxs("div", {
+        className: "canvas",
+        children: [/*#__PURE__*/_jsx("h1", {
+          className: "display",
+          children: "this site is ____"
+        }), /*#__PURE__*/_jsx("p", {
+          children: ensCid === undefined && !sel ? "looking up the current version…" : sel ? "this version has no site to show yet." : /*#__PURE__*/_jsxs(_Fragment, {
+            children: ["nobody has changed it yet. anyone can: ", /*#__PURE__*/_jsx("button", {
+              type: "button",
+              className: "linkish",
+              onClick: () => {
+                setView("chat");
+                jumpTo("bottom");
+              },
+              children: "add a wish"
+            }), "."]
+          })
+        })]
+      })
+    }), phone && !view && /*#__PURE__*/_jsxs("div", {
+      className: "minibar",
+      children: [/*#__PURE__*/_jsx(Progress, {
+        snap: snap,
+        short: true
+      }), /*#__PURE__*/_jsx("button", {
+        type: "button",
+        className: "btn btn-accent",
+        onClick: () => {
+          setView("chat");
+          jumpTo("bottom");
+        },
+        children: "add a wish"
+      })]
+    }), /*#__PURE__*/_jsxs("aside", {
+      id: "panel",
+      className: "panel",
+      hidden: !view,
+      children: [view === "chat" && /*#__PURE__*/_jsx(Chat, {
+        snap: snap,
+        loadError: loadError,
+        txs: txs,
+        names: names,
+        account: address,
+        explorer: explorer,
+        pending: pending,
+        draft: draft,
+        setDraft: setDraft,
+        amountText: amountText,
+        setAmountText: setAmountText,
+        line: line,
+        busy: busy,
+        wallet: walletState,
+        chainName: d.network.name,
+        onJoin: a => wish(a),
+        onSendNow: () => wish(-1n),
+        onConnect: () => setConnectOpen(true),
+        phone: phone,
+        shownVersion: shown === null ? null : BigInt(shown + 1),
+        jump: jump,
+        onPickVersion: pickVersion,
+        head: /*#__PURE__*/_jsxs(_Fragment, {
+          children: [head(/*#__PURE__*/_jsx(Progress, {
+            snap: snap,
+            short: phone
+          })), /*#__PURE__*/_jsx("p", {
+            className: "anyone",
+            children: ANYONE
+          })]
+        })
+      }), view === "about" && /*#__PURE__*/_jsx(About, {
+        price: priceText,
+        contractUrl: contractUrl,
+        sound: sound,
+        setSound: on => {
+          writeSoundPref(on);
+          setSoundState(on);
+        },
+        head: head(/*#__PURE__*/_jsx("h2", {
+          className: "h grow",
+          children: "?"
+        }))
+      }), view === "wallet" && address && /*#__PURE__*/_jsx(WalletView, {
+        title: walletName,
+        snap: snap,
+        account: address,
+        txs: txs,
+        uris: uris,
+        explorer: explorer,
+        contract: d.changeme.address,
+        busy: busy,
+        onRefund: w => action({
+          functionName: "refund",
+          args: [w.tokenId]
+        }),
+        onShowVersion: v => setShown(Number(v) - 1 >= versions.length - 1 ? null : Number(v) - 1),
+        onDisconnect: () => {
+          disconnect();
+          setView("chat");
+        },
+        head: extra => head(/*#__PURE__*/_jsxs(_Fragment, {
+          children: [/*#__PURE__*/_jsx("p", {
+            className: "h grow addr",
+            children: walletName
+          }), extra]
+        }))
+      })]
+    }), /*#__PURE__*/_jsx(ConnectSheet, {
+      open: connectOpen,
+      onClose: useCallback(() => setConnectOpen(false), [])
+    })]
+  });
+}
+return App;})();var V2=(0,ly.createRoot)(document.getElementById(`root`)),H2=new Bv;Dy().then(e=>{let t=Oy(e);V2.render((0,$.jsx)(Q.StrictMode,{children:(0,$.jsx)(F0,{config:t,children:(0,$.jsx)(Kv,{client:H2,children:(0,$.jsx)(B2,{d:e})})})}))},e=>{let t=document.createElement(`p`);t.className=`fatal`,t.textContent=`this page could not load its deployment configuration: ${e instanceof Error?e.message:String(e)}`,document.getElementById(`root`).replaceChildren(t)});export{It as C,o as D,k as E,l as O,un as S,Oe as T,va as _,qc as a,En as b,La as c,Ia as d,Da as f,ya as g,_a as h,H as i,Ra as l,Aa as m,bl as n,rl as o,Oa as p,yl as r,dc as s,Hu as t,za as u,Ki as v,Je as w,xn as x,Gi as y};

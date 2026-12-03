@@ -1,5 +1,42 @@
 # changeme site: validation record (chat redesign)
 
+## Polish pass (2026-12-03)
+
+Scope: version arrows, empty-version state, three share addresses, join row, bubble width, scroll on load, one continuous history, the "anyone can" wording, the phone sheet. Contract, `contributeTo`, exact approvals, the frame, the chat logic, the "?" view and the wallet view are unchanged. In the export the frame is `sandbox: "allow-scripts"` and `allow-same-origin` occurs 0 times. `contributeTo` appears once. No transaction was sent and no paid order placed.
+
+**Toolchain.** The sandbox proxy refused every outside host (registry.npmjs.org, mirrors, github.com, example.com: "Proxy CONNECT aborted"; the local RPC answered with an empty reply). So **`npm ci`, `tsc -b`, `vitest` and `npm run build` were not run**, and neither was any read of live chain state. The export was produced by patching, as described in `web/README.md`: Babel from Playwright's bundle compiled `App.tsx`/`Chat.tsx`, the result was spliced in place of the old App function, `node --check` passed on the bundle, and the manifest hashes were recomputed. New interaction tests (`web/test/polish.test.tsx`) are written but not yet run.
+
+**Browser checks run** (Playwright Chromium, headless, external requests aborted), on the committed export at 1280×800, 390×844 and 320×568, and on a scratch copy whose chain reads return stand-in data (2 built versions, open batch 3 with 2 wishes):
+
+| Check | Result |
+| --- | --- |
+| arrow buttons | 24×24px, 1px solid black, at every width |
+| gap "changeme" → first arrow | 20px at 1280, 390 and 320 |
+| version text | 12px, rgb(102,102,102); "version 2 of 2" (desktop), "2/2" (390), hidden at 320 |
+| before version 1 | no arrows; "no version yet" in grey on desktop; nothing on phones; "0/0" never in the page |
+| canvas before version 1 | "nobody has changed it yet. anyone can: add a wish." |
+| progress line | 12px, one line, not cut: "batch 3 · 0.2 of 0.5 imd · 3 wishes to go" (desktop), "batch 3 · 0.2 / 0.5 imd · 3 to go" (phones, minibar and sheet) |
+| quiet line / fine print | 11px, one line, not cut at 1280, 390 and 320 (after fixing a 4px overflow of the fine print at 320: gutter 8→6px) |
+| buttons | "join", "send now · 0.5 imd" / "send · 0.5 imd", "add a wish": no wrap, no overflow |
+| phone sheet | top = bar bottom (48px); chat 544px/844 (0.64), 284px/568 (0.50) with no data; 569 (0.67) / 293 (0.52) with data; at the bottom on open; newest bubble fully visible; no bubble cut at the top; × closes it |
+| wish box | 1 line (43px) on phones, 2 (66px) on desktop, capped at 3 lines (90px) while typing; counter 8px/6px from its bottom right corner |
+| bubbles | widths follow the text (42px "ok" … 322px max at 1280 = 86% of the 374px log content) |
+| history | ‹ → bar "version 1 of 2", "version 1 built" line visible and bold; clicking "version 2 built" → "version 2 of 2"; `wishes` → bottom, latest version, panel open |
+| sideways scroll, page errors | none, 0, at every width |
+
+Fixed during the check: the jump to a version used `offsetTop`, which is relative to the panel, so the line landed mid-view. It now uses the bounding rectangles (`Chat.tsx`, `toVersion`).
+
+**taste@1 probe** (`node .imd/reads/skills/design-critic/scripts/taste.mjs --out test/scratch/taste`, on the final export): 15 of 16 checks pass (render, layout, targets, contrast, casing, tracking, eyebrows, type-sizes, glyphs, slogans, repetition, copy-budget, chrome, motion, share). The only failure is type-faces, "monospace prose", which comes from the brief's required monospace look (unchanged). The probe loads the page with the phone sheet closed, so it did not see the sheet's -0.05em / -0.075em tracking under 380px. That tracking is tighter than its -0.04em bar, and is a deliberate trade-off for "one line at 11 pixels" at 320.
+
+**Better Interface review of this pass** (six domains, without and with a browser):
+- Accessibility: the arrows are 24×24 (WCAG 2.5.8 minimum) with a taller hit area. "join" keeps the accessible name "join · 0.1 imd" (the visible label is contained in it). The amount box has a hidden label ("amount to join with, in imd"). The counter is announced through `aria-describedby`. Version lines are buttons with `aria-pressed`.
+- Layout: one row for amount and buttons; the sheet uses `dvh` and `env(safe-area-inset-bottom)`; no sideways scroll.
+- Writing: the brief's wording is used as given.
+- Typography: six sizes (11, 12, 15, 16, 20, display). The old 13px small size became 12px to stay within six.
+- Colors: the new `--quiet` #666 is 5.7:1 on white.
+- UI: the name stays 15px bold black against 12px grey version text.
+- Remaining limit: on a phone the one-line wish box shows only the start of the placeholder ("your wish for this site, e.g. …").
+
 ## Scope and assumptions
 
 - Scope: the design pass on the changeme site: the bar, the side panel as a chat, the "?" and wallet views, the phone sheet, sound, share tags. Source `web/`, export `dist/` (built with `npm run build` in `web/`; the files described here are the committed export).
