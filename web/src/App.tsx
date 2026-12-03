@@ -1,43 +1,92 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAccount, useConfig, usePublicClient } from "wagmi";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useAccount, useConfig, useDisconnect, usePublicClient } from "wagmi";
 import { getWalletClient } from "wagmi/actions";
-import { parseEventLogs, type Address, type PublicClient } from "viem";
-import { erc20Abi, IPFS_GATEWAY, type Deployment } from "./config";
-import { readSnapshot, readEnsCid, jobCid, projectHead, readResultUri, fetchResultDocument } from "./chain";
-import { offers as computeOffers, type Offer, type Snapshot } from "./logic";
+import type { PublicClient } from "viem";
+import { DEPLOYMENT_BLOCK, IPFS_GATEWAY, type Deployment } from "./config";
+import { readSnapshot, readEnsCid, jobCid, projectHead, readResultUri, fetchResultDocument, readMintTxs, readNames, readTokenUri } from "./chain";
+import { fmt, offers as computeOffers, shortAddr, type Offer, type Snapshot, type Wish } from "./logic";
 import { describeLogs, errorText } from "./receipts";
+import { sendCall, type Call } from "./send";
+import { armSound, pop, readSoundPref, writeSoundPref } from "./sound";
 import { ConnectSheet } from "./ConnectSheet";
-import { Panel, type Status, type WalletState } from "./Panel";
+import { Chat, Progress, type Line, type Pending, type WalletState } from "./Chat";
+import { About } from "./About";
+import { WalletView } from "./WalletView";
 
-type Call = { functionName: string; args: unknown[]; approve?: bigint };
+type View = "chat" | "about" | "wallet" | null;
+const PHONE = "(max-width: 639px)";
+const isPhone = () => typeof matchMedia === "function" && matchMedia(PHONE).matches;
+const POLL_MS = 15000;
 
 export function App({ d }: { d: Deployment }) {
   const client = usePublicClient({ chainId: d.chain.id }) as PublicClient;
   const { address, chainId, isConnected, connector } = useAccount();
+  const { disconnect } = useDisconnect();
   const config = useConfig();
+  const [phone, setPhone] = useState(isPhone);
+  const [view, setView] = useState<View>(() => (isPhone() ? null : "chat"));
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [txs, setTxs] = useState<Record<string, string>>({});
+  const [names, setNames] = useState<Record<string, string | null>>({});
+  const [uris, setUris] = useState<Record<string, string | null>>({});
   const [ensCid, setEnsCid] = useState<string | null | undefined>(undefined);
   const [shown, setShown] = useState<number | null>(null); // index into versions; null = the live ENS site
   const [cids, setCids] = useState<Record<string, string | null>>({});
-  const [panelOpen, setPanelOpen] = useState(true);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [connectOpen, setConnectOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<Status>(null);
-  const [balance, setBalance] = useState<bigint | null>(null);
+  const [line, setLine] = useState<Line>(null);
+  const [pending, setPending] = useState<Pending[]>([]);
+  const [draft, setDraft] = useState("");
+  const [amountText, setAmountText] = useState("0.1");
+  const [sound, setSoundState] = useState(readSoundPref);
   const [switching, setSwitching] = useState(false);
+  const seen = useRef<Set<string> | null>(null);
+  const mine = useRef<Set<string>>(new Set());
+  const logFrom = useRef<bigint>(DEPLOYMENT_BLOCK);
   const wrongChain = isConnected && chainId !== d.chain.id;
   const walletState: WalletState = !isConnected ? "disconnected" : wrongChain ? "wrong-chain" : "ready";
   const explorer = d.network.explorer.replace(/\/$/, "");
+  const contractUrl = `${explorer}/address/${d.changeme.address}`;
+
+  useEffect(() => {
+    const m = matchMedia(PHONE);
+    const on = () => setPhone(m.matches);
+    m.addEventListener("change", on);
+    const arm = () => armSound();
+    addEventListener("pointerdown", arm, { once: true });
+    addEventListener("keydown", arm, { once: true });
+    return () => { m.removeEventListener("change", on); removeEventListener("pointerdown", arm); removeEventListener("keydown", arm); };
+  }, []);
 
   const refresh = useCallback(async () => {
-    try { setSnap(await readSnapshot(client, d)); setLoadError(null); }
-    catch (e) { setLoadError(`could not read the contract: ${errorText(e)}`); }
-    if (address) client.readContract({ address: d.imd.address, abi: erc20Abi, functionName: "balanceOf", args: [address] }).then(setBalance, () => setBalance(null));
-  }, [client, d, address]);
+    try {
+      const s = await readSnapshot(client, d);
+      setSnap(s);
+      setLoadError(null);
+      const ids = s.rounds.flatMap((r) => r.wishes.map((w) => w.tokenId.toString()));
+      if (seen.current) { if (ids.some((id) => !seen.current!.has(id) && !mine.current.has(id))) pop("other"); }
+      seen.current = new Set(ids);
+      const addrs = [...new Set(s.rounds.flatMap((r) => r.wishes.map((w) => w.contributor.toLowerCase())))];
+      setNames((old) => {
+        const missing = addrs.filter((a) => !(a in old));
+        if (missing.length) readNames(client, missing).then((n) => setNames((o) => ({ ...o, ...n })));
+        return old;
+      });
+      readMintTxs(client, d, logFrom.current).then(({ txs: t, next }) => { logFrom.current = next; setTxs((o) => ({ ...o, ...t })); }, () => {});
+    } catch (e) { setLoadError(`could not read the contract: ${errorText(e)}`); }
+  }, [client, d]);
 
-  useEffect(() => { refresh(); const t = setInterval(refresh, 30000); return () => clearInterval(t); }, [refresh]);
+  // Every 15 seconds while the tab is visible; at once when it becomes visible again.
+  useEffect(() => {
+    refresh();
+    const t = setInterval(() => { if (document.visibilityState === "visible") refresh(); }, POLL_MS);
+    const vis = () => { if (document.visibilityState === "visible") refresh(); };
+    document.addEventListener("visibilitychange", vis);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); };
+  }, [refresh]);
   useEffect(() => { readEnsCid(client).then(setEnsCid, () => setEnsCid(null)); }, [client]);
+  useEffect(() => { if (address && !(address.toLowerCase() in names)) readNames(client, [address]).then((n) => setNames((o) => ({ ...o, ...n }))); }, [address, client, names]);
 
   const versions = snap?.versions ?? [];
   const sel = shown === null ? null : versions[shown] ?? null;
@@ -46,18 +95,28 @@ export function App({ d }: { d: Deployment }) {
     jobCid(sel.jobId).then((c) => setCids((m) => ({ ...m, [sel.jobId]: c })), () => setCids((m) => ({ ...m, [sel.jobId]: null })));
   }, [sel, cids]);
   const frameCid = sel ? (sel.jobId ? cids[sel.jobId] ?? null : null) : ensCid ?? null;
-  const latest = versions[versions.length - 1];
-  const navRound = snap?.rounds.find((r) => r.id === (sel ?? latest)?.roundId) ?? null;
-  const nav = {
-    title: sel ? `version ${sel.v} of ${versions.length}` : versions.length ? `live site · ${versions.length} ${versions.length === 1 ? "version" : "versions"}` : "live site",
-    canPrev: versions.length > 0 && shown !== 0,
-    canNext: shown !== null,
-    onPrev: () => setShown((i) => (i === null ? versions.length - 1 : Math.max(0, i - 1))),
-    onNext: () => setShown((i) => (i === null || i >= versions.length - 1 ? null : i + 1)),
-    round: navRound,
-    note: sel && !sel.jobId ? "this version's job id is not proven yet, so its site cannot be shown." : sel && sel.jobId && cids[sel.jobId] === null ? "the job api has no site for this version." : undefined,
-  };
-  const offers = useMemo(() => (snap ? computeOffers(snap, address) : []), [snap, address]);
+  const offers = useMemo(() => (snap ? computeOffers(snap, address) : []).filter((o) => o.kind !== "refund"), [snap, address]);
+
+  // The wallet view reads each of the wallet's change nfts as tokenURI returns it.
+  useEffect(() => {
+    if (view !== "wallet" || !address || !snap) return;
+    const me = address.toLowerCase();
+    for (const r of snap.rounds) for (const w of r.wishes) {
+      const k = w.tokenId.toString();
+      if (w.contributor.toLowerCase() === me && !(k in uris)) {
+        setUris((o) => ({ ...o, [k]: null }));
+        readTokenUri(client, d, w.tokenId).then((u) => setUris((o) => ({ ...o, [k]: u })));
+      }
+    }
+  }, [view, address, snap, uris, client, d]);
+  useEffect(() => { if (!isConnected && view === "wallet") setView("chat"); }, [isConnected, view]);
+  // Escape closes the side panel (the connect sheet handles its own Escape first).
+  useEffect(() => {
+    if (!view || connectOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setView(null); };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [view, connectOpen]);
 
   async function switchChain() {
     if (!connector) return;
@@ -68,108 +127,130 @@ export function App({ d }: { d: Deployment }) {
       await provider.request({ method: "wallet_switchEthereumChain", params });
     } catch (e: any) {
       const unknown = e?.code === 4902 || e?.data?.originalError?.code === 4902 || /unrecognized|unknown chain|not added|4902/i.test(e?.message ?? "");
-      if (!unknown) { setStatus({ kind: "err", lines: [errorText(e)] }); setSwitching(false); return; }
-      try {
-        await provider.request({ method: "wallet_addEthereumChain", params: [d.walletAddChain] });
-        await provider.request({ method: "wallet_switchEthereumChain", params });
-      } catch (e2) { setStatus({ kind: "err", lines: [errorText(e2)] }); }
+      if (!unknown) setLine({ kind: "err", text: errorText(e) });
+      else {
+        try {
+          await provider.request({ method: "wallet_addEthereumChain", params: [d.walletAddChain] });
+          await provider.request({ method: "wallet_switchEthereumChain", params });
+        } catch (e2) { setLine({ kind: "err", text: errorText(e2) }); }
+      }
     }
     setSwitching(false);
   }
 
-  /** Approve exactly what the call pulls (only when short), simulate, sign, then report from the receipt. */
-  async function send(calls: Call[], intro: string) {
-    if (!address || !isConnected) { setSheetOpen(true); return; }
-    if (wrongChain) { setStatus({ kind: "err", lines: [`switch your wallet to ${d.network.name.toLowerCase()} first.`] }); return; }
-    setBusy(true);
-    const lines: string[] = [];
-    const links: { href: string; text: string }[] = [];
-    try {
-      const wallet = await getWalletClient(config, { chainId: d.chain.id, account: address });
-      for (const call of calls) {
-        if (call.approve) {
-          const allowance = await client.readContract({ address: d.imd.address, abi: erc20Abi, functionName: "allowance", args: [address, d.changeme.address] });
-          if (allowance < call.approve) {
-            setStatus({ kind: "info", lines: [...lines, `step 1: approve exactly the imd this needs. confirm in your wallet.`] });
-            const { request } = await client.simulateContract({ account: address, address: d.imd.address, abi: erc20Abi, functionName: "approve", args: [d.changeme.address, call.approve] });
-            const h = await wallet.writeContract(request);
-            setStatus({ kind: "info", lines: [...lines, "approval sent. waiting for it to confirm…"], links: [{ href: `${explorer}/tx/${h}`, text: "view the approval" }] });
-            const r = await client.waitForTransactionReceipt({ hash: h });
-            const after = await client.readContract({ address: d.imd.address, abi: erc20Abi, functionName: "allowance", args: [address, d.changeme.address] });
-            if (r.status !== "success" || after < call.approve) throw new Error("the approval did not take effect, so nothing else was sent.");
-          }
-        }
-        setStatus({ kind: "info", lines: [...lines, `${intro} checking it with the contract first…`] });
-        const { request } = await client.simulateContract({ account: address, address: d.changeme.address, abi: d.changeme.abi, functionName: call.functionName, args: call.args } as any);
-        setStatus({ kind: "info", lines: [...lines, "confirm in your wallet."] });
-        const hash = await wallet.writeContract(request as any);
-        setStatus({ kind: "info", lines: [...lines, "sent. waiting for the block…"], links: [{ href: `${explorer}/tx/${hash}`, text: "view the transaction" }] });
-        const receipt = await client.waitForTransactionReceipt({ hash });
-        links.push({ href: `${explorer}/tx/${hash}`, text: "view the transaction" });
-        if (receipt.status !== "success") throw new Error("the transaction reverted on chain; nothing changed.");
-        const parsed = parseEventLogs({ abi: d.changeme.abi, logs: receipt.logs.filter((l) => l.address.toLowerCase() === d.changeme.address.toLowerCase()) }) as any[];
-        const out = describeLogs(parsed);
-        lines.push(...out.lines);
-        for (const id of out.tokenIds) links.push({ href: `${explorer}/nft/${d.changeme.address}/${id}`, text: `see change #${id}` });
-      }
-      setStatus({ kind: "ok", lines, links });
-    } catch (e) {
-      setStatus({ kind: "err", lines: [...lines, errorText(e)], links });
-    } finally {
-      setBusy(false);
-      refresh();
-    }
+  async function run(call: Call, hooks: Parameters<typeof sendCall>[5] = {}) {
+    if (!address) throw new Error("connect a wallet first.");
+    const wallet = await getWalletClient(config, { chainId: d.chain.id, account: address });
+    return sendCall(client as any, wallet as any, { imd: d.imd.address, changeme: d.changeme }, address, call, hooks);
   }
 
-  async function contribute(wish: string, amount: bigint) {
-    if (!snap?.price) return;
-    const fresh = await readSnapshot(client, d).catch(() => snap);
-    setSnap(fresh);
-    const open = fresh.rounds.find((r) => r.id === fresh.openRound);
-    if (!open || !fresh.price) return setStatus({ kind: "err", lines: ["the build price is unavailable right now."] });
-    send([{ functionName: "contributeTo", args: [wish, amount, fresh.price, fresh.openRound, BigInt(open.wishCount), []], approve: amount }], "sending your wish.");
+  /** A wish: approve, sign, then the bubble appears dashed at once and turns solid when mined. */
+  async function wish(amount: bigint) {
+    if (!address || !isConnected) return setConnectOpen(true);
+    if (wrongChain) return setLine({ kind: "err", text: `switch your wallet to ${d.network.name.toLowerCase()} first.` });
+    const text = draft;
+    setBusy(true);
+    setLine({ kind: "step", text: "reading the batch…" });
+    const key = `p${Date.now()}`;
+    try {
+      const fresh = await readSnapshot(client, d).catch(() => snap);
+      if (fresh) setSnap(fresh);
+      const open = fresh?.rounds.find((r) => r.id === fresh.openRound);
+      if (!fresh || !open || !fresh.price) throw new Error("the build price is unavailable right now.");
+      const pay = amount === -1n ? fresh.price : amount;
+      const out = await run({ functionName: "contributeTo", args: [text, pay, fresh.price, fresh.openRound, BigInt(open.wishCount), []], approve: pay }, {
+        step: (t) => setLine({ kind: "step", text: t }),
+        signed: (hash) => { setDraft(""); setPending((ps) => [...ps, { key, text, amount: pay, hash }]); setLine({ kind: "step", text: "sending…" }); },
+      });
+      const minted = out.events.find((e) => e.eventName === "ReceiptMinted");
+      const tokenId: bigint | undefined = minted?.args.tokenId;
+      if (tokenId !== undefined) {
+        mine.current.add(tokenId.toString());
+        setTxs((o) => ({ ...o, [tokenId.toString()]: out.hash }));
+        setPending((ps) => ps.map((x) => (x.key === key ? { ...x, tokenId } : x)));
+      }
+      pop("mine");
+      setLine(null);
+      refresh();
+    } catch (e) {
+      setPending((ps) => ps.filter((x) => x.key !== key));
+      setDraft(text);
+      setLine({ kind: "err", text: errorText(e) });
+    } finally { setBusy(false); }
+  }
+
+  async function action(call: Call, done?: () => void) {
+    if (!isConnected) return setConnectOpen(true);
+    setBusy(true);
+    try {
+      const out = await run(call, { step: (t) => setLine({ kind: "step", text: t }) });
+      setLine({ kind: "step", text: describeLogs(out.events).lines.join(" ") });
+      done?.();
+    } catch (e) { setLine({ kind: "err", text: errorText(e) }); }
+    finally { setBusy(false); refresh(); }
   }
 
   async function offer(o: Offer) {
     const price = snap?.price ?? 0n;
     switch (o.kind) {
-      case "dispatch": case "retire": return send([{ functionName: "dispatch", args: [] }], "sending the waiting batch.");
-      case "fundShortfall": return send([{ functionName: "fundShortfall", args: [o.roundId, o.shortfall], approve: o.shortfall }], `paying ${o.shortfall} wei of imd to complete the batch.`);
-      case "skip": return send([{ functionName: "skip", args: [] }, { functionName: "dispatch", args: [] }], "skipping the stuck build.");
-      case "refund": return send([{ functionName: "refund", args: [o.tokenId] }], "refunding your credit.");
+      case "dispatch": case "retire": return action({ functionName: "dispatch", args: [] });
+      case "fundShortfall": return action({ functionName: "fundShortfall", args: [o.roundId, o.shortfall], approve: o.shortfall });
+      case "skip": return action({ functionName: "skip", args: [] }, () => action({ functionName: "dispatch", args: [] }));
+      case "refund": return action({ functionName: "refund", args: [o.tokenId] });
       case "retry": {
         let parent = "";
         if (o.needsParent) {
           const last = snap?.versions.filter((v) => v.jobId).pop();
           parent = last ? (await projectHead(last.jobId).catch(() => null)) ?? "" : "";
-          if (!parent) return setStatus({ kind: "err", lines: ["the job api did not give the project's newest job, so a retry cannot name its parent."] });
+          if (!parent) return setLine({ kind: "err", text: "the job api did not give the project's newest job, so a retry cannot name its parent." });
         }
-        return send([{ functionName: "retry", args: [parent, price], approve: price }], "paying for a new build.");
+        return action({ functionName: "retry", args: [parent, price], approve: price });
       }
       case "prove": {
-        setBusy(true);
-        setStatus({ kind: "info", lines: ["fetching the result document…"] });
         try {
           const uri = await readResultUri(client, d, o.v);
           if (!uri || !uri.uri) throw new Error("no result uri was recorded for this version.");
           if (!uri.complete) throw new Error("the recorded uri is cut short; read the full one from the intake's completed event.");
           const doc = await fetchResultDocument(uri.uri, o.resultHash);
           if (!doc.ok) throw new Error(`the document hashes to ${doc.hash}, not the committed ${o.resultHash}. nothing was sent.`);
-          setBusy(false);
-          return send([{ functionName: "proveJobOnly", args: [o.attemptId, doc.bytes] }, { functionName: "dispatch", args: [] }], "the document matches its hash. sending the proof.");
-        } catch (e) { setStatus({ kind: "err", lines: [errorText(e)] }); setBusy(false); }
+          return action({ functionName: "proveJobOnly", args: [o.attemptId, doc.bytes] }, () => action({ functionName: "dispatch", args: [] }));
+        } catch (e) { setLine({ kind: "err", text: errorText(e) }); }
       }
     }
   }
 
+  const toggle = (v: Exclude<View, null>) => setView((cur) => (cur === v ? null : v));
+  const close = () => setView(null);
+  const head = (extra?: React.ReactNode, label = "close the panel") => (
+    <div className="view-head">
+      {extra}
+      <button type="button" className="x" aria-label={label} onClick={close}>×</button>
+    </div>
+  );
+  const walletName = address ? names[address.toLowerCase()] ?? shortAddr(address) : "";
+  const count = versions.length;
+  const vNum = shown === null ? count : shown + 1;
+  const priceText = snap?.price ? fmt(snap.price) : "…";
+
   return (
-    <>
+    <div className={`app${view ? " open" : ""}${phone ? " phone" : ""}`}>
       <header className="bar">
-        <a className="brand" href="./" aria-label="changeme home">changeme</a>
-        <div className="bar-right">
-          <button className="btn" aria-expanded={panelOpen} aria-controls="panel" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? "hide wishes" : "wishes"}</button>
-          <ConnectSheet open={sheetOpen} setOpen={setSheetOpen} wrongChain={wrongChain} chainName={d.network.name} onSwitch={switchChain} switching={switching} />
+        <span className="brand">changeme</span>
+        <div className="versions" role="group" aria-label="versions">
+          <button type="button" className="btn sq" aria-label="older version" disabled={!count || shown === 0 || (shown === null && count < 2)} onClick={() => setShown((i) => (i === null ? Math.max(0, count - 2) : Math.max(0, i - 1)))}>‹</button>
+          <span className="vlabel num" aria-live="polite">
+            <span className={phone ? "sr-only" : undefined}>{count ? `version ${vNum} of ${count}` : "no version yet"}</span>
+            {phone && <span aria-hidden="true">{`${vNum}/${count}`}</span>}
+          </span>
+          <button type="button" className="btn sq" aria-label="newer version" disabled={shown === null} onClick={() => setShown((i) => (i === null || i >= count - 2 ? null : i + 1))}>›</button>
         </div>
+        <nav className="bar-right" aria-label="panels">
+          <button type="button" className={`btn${view === "about" ? " on" : ""}`} aria-pressed={view === "about"} aria-label="what is this" onClick={() => toggle("about")}>?</button>
+          {!phone && <button type="button" className={`btn${view === "chat" ? " on" : ""}`} aria-pressed={view === "chat"} onClick={() => toggle("chat")}>wishes</button>}
+          {!isConnected ? <button type="button" className="btn" onClick={() => setConnectOpen(true)}>connect</button>
+            : wrongChain ? <button type="button" className="btn btn-accent" onClick={switchChain} disabled={switching}>{switching ? "switching…" : phone ? "switch network" : `switch to ${d.network.name.toLowerCase()}`}</button>
+            : <button type="button" className={`btn addr${view === "wallet" ? " on" : ""}`} aria-pressed={view === "wallet"} onClick={() => toggle("wallet")}>{walletName}</button>}
+        </nav>
       </header>
       <main className="stage">
         {frameCid ? (
@@ -182,13 +263,30 @@ export function App({ d }: { d: Deployment }) {
           </div>
         )}
       </main>
-      <aside id="panel" className="panel" hidden={!panelOpen} aria-label="wishes">
-        <Panel snap={snap} loadError={loadError} nav={nav} wallet={walletState} chainName={d.network.name} balance={balance} busy={busy}
-          status={status} offers={offers} onContribute={contribute} onOffer={offer} onConnect={() => setSheetOpen(true)} />
-        <p className="small muted foot">
-          <a href={`${explorer}/address/${d.changeme.address}`} target="_blank" rel="noreferrer">changeme contract</a> · {d.network.name.toLowerCase()} · wishes are shown as plain text
-        </p>
+      {phone && !view && (
+        <div className="minibar">
+          <Progress snap={snap} />
+          <button type="button" className="btn btn-accent" onClick={() => setView("chat")}>wish</button>
+        </div>
+      )}
+      <aside id="panel" className="panel" hidden={!view}>
+        {view === "chat" && (
+          <Chat snap={snap} loadError={loadError} txs={txs} names={names} account={address} explorer={explorer} pending={pending}
+            draft={draft} setDraft={setDraft} amountText={amountText} setAmountText={setAmountText} line={line} busy={busy}
+            wallet={walletState} chainName={d.network.name} offers={offers}
+            onJoin={(a) => wish(a)} onSendNow={() => wish(-1n)} onConnect={() => setConnectOpen(true)} onOffer={offer}
+            head={head(<Progress snap={snap} />)} />
+        )}
+        {view === "about" && <About price={priceText} contractUrl={contractUrl} sound={sound} setSound={(on) => { writeSoundPref(on); setSoundState(on); }} head={head(<h2 className="h grow">?</h2>)} />}
+        {view === "wallet" && address && (
+          <WalletView title={walletName} snap={snap} account={address} txs={txs} uris={uris} explorer={explorer} contract={d.changeme.address} busy={busy}
+            onRefund={(w: Wish) => action({ functionName: "refund", args: [w.tokenId] })}
+            onShowVersion={(v) => setShown(Number(v) - 1)}
+            onDisconnect={() => { disconnect(); setView("chat"); }}
+            head={(extra) => head(<><p className="h grow addr">{walletName}</p>{extra}</>)} />
+        )}
       </aside>
-    </>
+      <ConnectSheet open={connectOpen} onClose={useCallback(() => setConnectOpen(false), [])} />
+    </div>
   );
 }

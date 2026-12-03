@@ -10,6 +10,7 @@
 import { createConfig, fallback, http } from "wagmi";
 import { coinbaseWallet, injected } from "wagmi/connectors";
 import { defineChain, type Abi, type Address, type Chain } from "viem";
+import { mainnet } from "viem/chains";
 
 export type Network = {
   chainId: number;
@@ -67,6 +68,10 @@ export const ENS_REGISTRY: Address = "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e
 /** The brief's browser RPC order: publicnode first, then Tenderly's public gateway. */
 export const BRIEF_RPC_FALLBACK = "https://mainnet.gateway.tenderly.co";
 export const DAY = 86400n;
+/** Where "see the job" and "how this was built" open. */
+export const EXPLORER_JOBS = "https://explorer.imd.fun/jobs/";
+export const BUILT_BY_JOB = "04b0df4c-a8da-430a-94d0-8fdc0d8f9bcd";
+export const OPENSEA_ASSET = "https://opensea.io/assets/ethereum/";
 
 export const intakeAbi = [
   { type: "function", name: "priceOf", stateMutability: "view",
@@ -106,6 +111,8 @@ export async function loadDeployment(base = "./"): Promise<Deployment> {
     rpcUrls: { default: { http: readRpcs } },
     blockExplorers: { default: { name: "explorer", url: network.explorer } },
     testnet: network.testnet,
+    // ENS reverse names for chat senders: the universal resolver viem ships for mainnet.
+    ...(manifest.chainId === 1 ? { contracts: mainnet.contracts } : {}),
   });
   const walletAddChain: WalletAddChain = manifest.walletAddChain ?? {
     chainId: `0x${manifest.chainId.toString(16)}`,

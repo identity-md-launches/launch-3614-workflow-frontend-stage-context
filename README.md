@@ -2,6 +2,12 @@
 
 A website owned by one immutable Ethereum mainnet contract. Anyone contributes a short wish in IMD; each contribution mints an uncapped ERC-721 **changeme / CHANGE** receipt. The contract buys swarm rebuilds and keeps every receipt, round, attempt and successful version. The site is intended for `changeme.imd.site`, with a light blue `#BFE3FF` bar and chat over the generated page.
 
+## The website
+
+The site is in `web/` (source, `package.json`, `package-lock.json`) and its static export in `dist/`. Install, preview and rebuild: see [web/README.md](web/README.md) (`cd web && npm ci && npm run build && npm run preview`). Design: [DESIGN.md](DESIGN.md). Checks and their results: [docs/VALIDATION.md](docs/VALIDATION.md).
+
+This job could not serve the site at `changeme.imd.site`: hosting is the publisher's step, after the job, and nothing in this repository can point that name at the export. The address is unchanged; the share tags use the current hosted name `https://changeme-a-site-that-rebuilds-it.identitymd.eth.limo/` as absolute https addresses.
+
 There is no owner, admin, proxy, pause, fee, royalty, ERC-20 issued by changeme, liquidity pool or additional deployment. `openPool` is an accounting total for contribution credit, not a financial pool. `src/protocol`, `src/orders` and `src/receipt` compile into `src/Changeme.sol`.
 
 The fixed payment contracts are Intake `0xa43e6F75ee006411F79Ac1C84120606C2330DE82` and IMD `0xD34a99Bc0f67aE1bbd63C660e6d0b0dd03E263B7`. Prices are live, in IMD wei (18 decimals), independently for `job.open@job-1` and `job.continue@job-1`. The 0.5 IMD quote is an example, never a hard-coded job price. The contribution minimum remains **0.1 IMD**.

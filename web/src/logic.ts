@@ -99,7 +99,7 @@ export function jobProjectHead(job: any): string | null {
   return id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id) ? id : null;
 }
 
-export type Wish = { tokenId: bigint; wish: string; cancelled: boolean; remaining: bigint; refundableAt: bigint; contributor: string };
+export type Wish = { tokenId: bigint; wish: string; cancelled: boolean; remaining: bigint; refundableAt: bigint; contributor: string; paid: bigint; roundId: bigint };
 export type RoundView = {
   id: bigint; state: RoundState; wishCount: number; attemptCount: number; lastAttempt: bigint; version: bigint;
   contributed: bigint; available: bigint; wishes: Wish[];
@@ -170,4 +170,67 @@ export function when(ts: bigint, now: bigint): string {
   if (d <= 0) return "now";
   const h = Math.floor(d / 3600), m = Math.ceil((d % 3600) / 60);
   return h ? `in ${h}h ${m}m` : `in ${m}m`;
+}
+
+/** The one line at the top of the chat: "batch 1 · 0.1 of 0.5 imd · 4 wishes to go". */
+export function progressLine(s: Snapshot | null): { text: string; pct: number } {
+  const open = s?.rounds.find((r) => r.id === s.openRound);
+  if (!s || !open) return { text: "reading the contract…", pct: 0 };
+  const avail = open.available;
+  if (!s.price) return { text: `batch ${open.id} · ${fmt(avail)} imd · price unavailable`, pct: 0 };
+  const gap = s.price > avail ? s.price - avail : 0n;
+  const pct = Math.min(100, Number((avail * 1000n) / s.price) / 10);
+  const n = wishesToGo(gap);
+  const tail = gap === 0n ? "full, goes out next" : `${n} ${n === 1n ? "wish" : "wishes"} to go`;
+  return { text: `batch ${open.id} · ${fmt(avail)} of ${fmt(s.price)} imd · ${tail}`, pct };
+}
+
+export type Divider = { text: string; jobId?: string; tone: "ok" | "wait" | "bad" };
+/** The thin line that closes each batch in the chat. */
+export function roundDivider(r: RoundView, s: Snapshot): Divider {
+  const live = r.wishes.filter((w) => !w.cancelled).length;
+  const wishes = `${live} ${live === 1 ? "wish" : "wishes"}`;
+  if (r.state === RoundState.Built) {
+    const v = s.versions.find((x) => x.v === r.version);
+    return { text: `version ${r.version} built · ${wishes}`, jobId: v?.jobId || undefined, tone: "ok" };
+  }
+  if (r.state === RoundState.Skipped) return { text: r.attemptCount === 0 ? `batch ${r.id} retired before it was sent · its imd stays refundable` : `batch ${r.id} was skipped · it did not build`, tone: "bad" };
+  if (r.state === RoundState.Sent) {
+    const a = s.attempts[r.lastAttempt.toString()];
+    if (a && a.status === AttemptStatus.Refused) return { text: `batch ${r.id} failed · the swarm refused a wish · its imd is spent`, tone: "bad" };
+    if (a && (a.status === AttemptStatus.Failed || a.status === AttemptStatus.Abandoned)) return { text: `batch ${r.id} failed · the build did not come back`, tone: "bad" };
+    return { text: `batch ${r.id} · sent · building`, tone: "wait" };
+  }
+  if (r.id < s.openRound) return { text: `batch ${r.id} · full · waiting to be sent`, tone: "wait" };
+  return { text: `batch ${r.id} · waiting`, tone: "wait" };
+}
+
+export type MyState = { text: string; version?: bigint };
+/** A wish's state in plain words, for "your wishes". */
+export function wishState(w: Wish, r: RoundView | undefined): MyState {
+  if (w.cancelled && w.remaining === 0n) return { text: "refunded" };
+  if (!r) return { text: `in batch ${w.roundId}` };
+  if (r.state === RoundState.Built) return w.cancelled ? { text: "left out of the build · refundable" } : { text: `built into version ${r.version}`, version: r.version };
+  if (r.state === RoundState.Skipped) return { text: w.remaining > 0n ? `batch ${r.id} skipped · refundable` : `batch ${r.id} skipped` };
+  if (r.state === RoundState.Sent) return { text: `sent in batch ${r.id} · building` };
+  return { text: `waiting in batch ${r.id}` };
+}
+
+/** Refund is offered only when the contract allows it now: unspent credit, past its day. */
+export function canRefund(w: Wish, now: bigint): boolean {
+  return w.remaining > 0n && now >= w.refundableAt;
+}
+
+/** The token's image as tokenURI returns it (a data: JSON); its own background colour when it has no image. */
+export function tokenArt(uri: string | null | undefined): { image: string | null; color: string | null } {
+  if (!uri) return { image: null, color: null };
+  try {
+    let json: any;
+    if (uri.startsWith("data:application/json;base64,")) json = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(uri.slice(29)), (c) => c.charCodeAt(0))));
+    else if (uri.startsWith("data:application/json,")) json = JSON.parse(decodeURIComponent(uri.slice(22)));
+    else return { image: null, color: null };
+    const img = typeof json.image === "string" && /^(data:image\/(svg\+xml|png|gif|webp)[;,]|https:\/\/)/.test(json.image) ? json.image : null;
+    const color = typeof json.background_color === "string" && /^[0-9a-fA-F]{6}$/.test(json.background_color) ? `#${json.background_color}` : null;
+    return { image: img, color };
+  } catch { return { image: null, color: null }; }
 }

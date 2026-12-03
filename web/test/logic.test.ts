@@ -49,7 +49,7 @@ const base = (): Snapshot => ({
   rounds: [
     { id: 2n, state: RoundState.Open, wishCount: 0, attemptCount: 0, lastAttempt: 0n, version: 0n, contributed: 0n, available: 0n, wishes: [] },
     { id: 1n, state: RoundState.Open, wishCount: 1, attemptCount: 0, lastAttempt: 0n, version: 0n, contributed: 4n * 10n ** 17n, available: 4n * 10n ** 17n,
-      wishes: [{ tokenId: 1n, wish: "hi", cancelled: false, remaining: 4n * 10n ** 17n, refundableAt: 999_000n, contributor: "0xAbC0000000000000000000000000000000000001" }] },
+      wishes: [{ tokenId: 1n, wish: "hi", cancelled: false, remaining: 4n * 10n ** 17n, refundableAt: 999_000n, contributor: "0xAbC0000000000000000000000000000000000001" , paid: 10n ** 17n, roundId: 1n }] },
   ],
   versions: [], attempts: {},
 });
@@ -99,5 +99,40 @@ describe("outcomes come from the receipt's events", () => {
   it("names rejections and contract errors", () => {
     expect(errorText({ shortMessage: "User rejected the request." })).toMatch(/declined/);
     expect(errorText({ cause: { data: { errorName: "BatchChanged" } } })).toMatch(/batch changed/);
+  });
+});
+
+import { progressLine, roundDivider, tokenArt, wishState } from "../src/logic";
+import { readSoundPref, writeSoundPref, pop, POP } from "../src/sound";
+describe("chat wording", () => {
+  const w = (o: any = {}) => ({ tokenId: 1n, wish: "x", cancelled: false, remaining: 10n ** 17n, refundableAt: 0n, contributor: "0x1", paid: 10n ** 17n, roundId: 1n, ...o });
+  const base: any = { now: 0n, openRound: 2n, nextRound: 2n, versionCount: 1n, activeAttempt: 0n, recoveringRound: 0n, newestCandidate: 0n, headAttempt: 0n, head: { mode: 1, parentJobId: "" }, prices: { open: null, cont: null }, price: 5n * 10n ** 17n, versions: [{ v: 1n, roundId: 1n, attemptId: 1n, resultHash: "0x", jobId: "04b0df4c-a8da-430a-94d0-8fdc0d8f9bcd" }], attempts: { "3": { status: 3 } } };
+  it("divider lines say what happened to each batch in plain words", () => {
+    const r = (o: any) => ({ id: 1n, state: 2, wishCount: 2, attemptCount: 1, lastAttempt: 1n, version: 1n, contributed: 0n, available: 0n, wishes: [w(), w({ tokenId: 2n })], ...o });
+    expect(roundDivider(r({}), base)).toMatchObject({ text: "version 1 built · 2 wishes", jobId: "04b0df4c-a8da-430a-94d0-8fdc0d8f9bcd" });
+    expect(roundDivider(r({ state: 1, lastAttempt: 3n }), base).text).toBe("batch 1 failed · the swarm refused a wish · its imd is spent");
+    expect(roundDivider(r({ state: 3 }), base).text).toBe("batch 1 was skipped · it did not build");
+    expect(roundDivider(r({ id: 2n, state: 0 }), base).text).toBe("batch 2 · waiting");
+  });
+  it("progress line and wish states", () => {
+    const s = { ...base, rounds: [{ id: 2n, state: 0, wishes: [], available: 2n * 10n ** 17n }] };
+    expect(progressLine(s).text).toBe("batch 2 · 0.2 of 0.5 imd · 3 wishes to go");
+    expect(wishState(w({ cancelled: true, remaining: 0n }), undefined).text).toBe("refunded");
+    expect(wishState(w(), { state: 2, version: 4n } as any)).toEqual({ text: "built into version 4", version: 4n });
+    expect(wishState(w(), { id: 1n, state: 0 } as any).text).toBe("waiting in batch 1");
+  });
+  it("reads the token art as the contract returns it", () => {
+    const uri = "data:application/json;base64," + btoa(JSON.stringify({ name: "changeme", background_color: "BFE3FF" }));
+    expect(tokenArt(uri)).toEqual({ image: null, color: "#BFE3FF" });
+    expect(tokenArt("data:application/json," + encodeURIComponent(JSON.stringify({ image: "javascript:alert(1)" }))).image).toBeNull();
+  });
+  it("sound: quiet, silent before a click, preference survives missing storage", () => {
+    expect(POP.mine.peak).toBeLessThanOrEqual(0.05);
+    expect(POP.other.peak).toBeLessThan(POP.mine.peak);
+    expect(pop("mine")).toBe(false); // nobody has clicked yet
+    const g = globalThis.localStorage; Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new Error("blocked"); } });
+    writeSoundPref(false);
+    expect(readSoundPref()).toBe(false);
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: g });
   });
 });
